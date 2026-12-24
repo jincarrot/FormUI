@@ -2,6 +2,7 @@
   "name": "formui-react-jsonui",
   "version": "1.1.0",
   "description": "Compile React JSX into NetEase JSON UI for FormUI",
+  "license": "MIT",
   "private": true,
   "main": "./formui-react.js",
   "module": "./index.mjs",

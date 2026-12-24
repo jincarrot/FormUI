@@ -2,11 +2,13 @@
 const fs = require('node:fs')
 const path = require('node:path')
 const read = file => fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n')
+const formuiLicense = read(path.join(__dirname, '../../LICENSE'))
 const parser = require.resolve('@babel/parser')
 const license = read(path.join(path.dirname(parser), '..', 'LICENSE'))
 const body = read(parser).replace(/\/\/# sourceMappingURL=.*$/m, '')
 const compiler = read(path.join(__dirname, 'src/compiler.js'))
 const output = [
+    '/*! FormUI React\n' + formuiLicense + '*/',
     '/*! @babel/parser 7.29.17\n' + license + '\n*/',
     ';(function (root, factory) {',
     "    if (typeof module === 'object' && module.exports) module.exports = factory()",
