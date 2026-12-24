@@ -1,6 +1,6 @@
 # Group、Custom 与原生操作
 
-需要本参考时，同时核对项目 `docs/group-controls.md`、`docs/custom-controls.md` 的相应部分。注册标识（如 `demo:summary`）与原生模板路径（如 `fui.group`）是两种参数；style.class 使用注册标识。
+需要本参考时，同时核对[组合控件](https://modsapi.pages.dev/docs/extra_lib/FormUI/group-controls/)、[原生控件](https://modsapi.pages.dev/docs/extra_lib/FormUI/custom-controls/) 的相应部分。注册标识（如 `demo:summary`）与原生模板路径（如 `fui.group`）是两种参数；style.class 使用注册标识。
 
 ## 注册与资源
 

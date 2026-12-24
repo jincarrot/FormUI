@@ -1,59 +1,13 @@
 # FormUI
 
-一款适用于网易版《我的世界》的多功能表单库，支持自定义控件，布局，客户端/服务端通用。
+FormUI 是面向网易《我的世界》ModSDK 的 Python 界面库。你可以用它制作设置面板、背包、任务列表、HUD 和独立交互界面。库提供两套可以在同一项目中使用的接口。
 
-此为先前[MoreUI](https://github.com/jincarrot/MoreUI)的升级，MoreUI已停止维护。
+**Form 表单**适合用少量代码组织标准控件。客户端可为本地玩家打开界面，服务端可向指定玩家显示表单。按钮、输入框、下拉框、滑动条和列表等控件可以绑定 Observable，让多个控件共享同一份状态。内置 OreUI、Flutter 和 Fluent 风格，支持自定义主题、网格布局、组合控件及原生 JSON UI 模板。
 
-[旧版 MoreUI 迁移、导入与使用方法](docs/moreui-compat.md)
+**FormUI React** 运行在客户端。你可以用 Python 函数组件、Hooks 和事件构建界面，也可以传入 HTML 或元素树，使用 CSS 描述布局、样式与动画。渲染器结合原生控件、贴图、纸娃娃和着色器绘制内容，支持自绘文字、物品、裁剪和背景模糊。它实现了部分 Web 标准，支持范围见文档。
 
-[推荐使用 Python 预编译 React 界面](docs/react-compiled.md) · [JSX 转换与编译 Skill](.agents/skills/formui-react-compile/SKILL.md)
+开发时可以直接运行 Python 组件。发布时推荐用随库提供的离线编译器，将可复用的控件预先写入 JSON UI，并打包本地图片。编译不依赖浏览器，游戏内仍使用同一份 Python 组件处理布局、状态和交互，减少打开界面时动态创建控件的开销。
 
-[使用 Python 函数组件、HTML 和 CSS 在客户端渲染界面](docs/react.md) · [动画与交互展示](behavior/scripts/react_showcase/__init__.py)
+[使用文档](https://modsapi.pages.dev/docs/extra_lib/FormUI/intro/) · [示例工程](https://modsapi.pages.dev/docs/extra_lib/FormUI/examples/) · [许可协议](LICENSE)
 
-[React JSX 转 JSON UI](tools/react_ui/README.md) · [单文件 JS 库](tools/react_ui/formui-react.js) · [离线网页工具](tools/react_ui/index.html)
-
-进游戏后在聊天栏发送 `test` 打开展示页。光影页提供极光、星云、水波、落日、飞雪和雷达六种背景，拖动滑块可调整场景模糊程度。[物品页](docs/react.md#物品渲染) 可切换物品、堆叠数量、耐久和附魔效果。
-
-[字体页](docs/react.md#字体和符号) 可切换 MinecraftTen、Pixelify Sans、Silkscreen 和 Noto Sans SC，查看中文、单色符号与标题字体的混排效果。
-
-[接口设计与推荐用法：主题、简洁回调和 Observable 辅助方法](docs/api-design.md)
-
-[自定义主题与 Grid：Screen 全局网格、窗口定位、控件跨格及 Group 局部布局](docs/themes-grid.md)
-
-[客户端性能优化、调用次数对比和复测方法](docs/client-performance.md)
-
-[从 Python 表单生成 JSON UI 控件，并用 bindTemplate 绑定](docs/compiled-forms.md)
-
-```python
-from FormUI.lib import Form, Observable
-
-# 在系统和客户端 UI 就绪后创建、显示。
-count = Observable.create(0)
-form = Form.create('计数器', theme='fluent-dark')
-form.label(count.map(lambda value: '计数：%s' % value))
-form.button('增加', lambda playerId: count.update(lambda value: value + 1))
-form.button('关闭', lambda playerId: form.close(playerId))
-form.show()  # 服务端单玩家表单请传入 playerId
-```
-
-要把表单加进玩家当前打开的界面，在创建时传入 `layout={'combineUI': True}`。客户端使用 `form.show()`，服务端使用 `form.show(playerId)`。调用 `close` 只移除该表单的控件。[嵌入表单用法](docs/api-design.md#嵌入当前界面)
-
-HUD 或固定卡片可用 `Form.create(root='fui:panel')` 创建透明底板。[固定面板与自定义底板](docs/api-design.md#选择表单根面板)
-
-[custom 控件使用说明](docs/custom-controls.md)
-
-[Group 控件使用说明](docs/group-controls.md)
-
-[ListView 动态列表、三种风格及使用示例](docs/listview.md)
-
-[布局与参数约定](docs/layout-parameters.md)
-
-[使用 AI Skill 编写 FormUI 表单](docs/skill-usage.md)
-
-[Flutter / Material 风格内置控件](docs/flutter-ui.md)
-
-[Fluent Qt 窗口风格内置控件](docs/fluent-ui.md)
-
-内置样式标识符可通过 `from FormUI.lib import InnerStyles` 使用，例如 `InnerStyles.flutter.FilledBtn`、`InnerStyles.fluent.PrimaryBtn`。也可独立导入 `FormUI.innerStyles`，获取 `InnerStyles`、`OreUIStyles`、`FlutterStyles` 和 `FluentStyles`。
-
-[游戏内测试：攻击实体打开表单，查看 Observable 驱动的强度条和备注回显](docs/test-examples.md)
+允许免费或收费作品内嵌使用，欢迎自愿署名。允许修改和免费再分发，禁止出售库本身、修改版或变相付费分发。第三方资源遵循各自的许可。

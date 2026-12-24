@@ -7,6 +7,19 @@ from ...utils.ui import getTopScreenNode
 ScreenNode = c.GetScreenNodeCls()
 
 
+def _readMarker(marker):
+    # 网易 3.10 首次读取隐藏的 label 时可能得到空串。标签在屏外，同帧取完后恢复隐藏。
+    label = marker.asLabel()
+    source = label.GetText()
+    if source or marker.GetVisible():
+        return source
+    marker.SetVisible(True, False)
+    try:
+        return label.GetText()
+    finally:
+        marker.SetVisible(False, False)
+
+
 class Screen(ScreenNode):
     """独立界面和导出界面共用生命周期，HUD 不操作界面栈。"""
 
@@ -30,7 +43,7 @@ class Screen(ScreenNode):
                 self.root.close()
                 return
             try:
-                source = marker.asLabel().GetText()
+                source = _readMarker(marker)
                 controller = self._interface.controller
                 if controller is not None:
                     from ....react._compiled import read, view

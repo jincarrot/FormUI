@@ -36,13 +36,6 @@
                 { "samplerIndex": 2, "textureWrap": "Clamp", "textureFilter": "Bilinear" }
             ],
             "msaaSupport": "Both"
-        },
-        "fui_showcase_aurora:fui_react_label": {
-            "samplerStates": [
-                { "samplerIndex": 0, "textureWrap": "Clamp", "textureFilter": "Bilinear" }
-            ],
-            "vertexShader": "shaders/glsl/fui_showcase_aurora.vertex",
-            "fragmentShader": "shaders/glsl/fui_showcase_aurora.fragment"
         }
     }
 }

@@ -22,8 +22,3 @@ const output = [
     ''
 ].join('\n')
 fs.writeFileSync(path.join(__dirname, 'formui-react.js'), output)
-
-const FormUIReact = require('./formui-react.js')
-const sample = require('./example/profile.js')
-const profile = FormUIReact.stringify(sample.jsx, {namespace: 'fui_profile', css: sample.css})
-fs.writeFileSync(path.join(__dirname, 'example/fui_profile.json'), profile + '\n')

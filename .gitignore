@@ -1,0 +1,22 @@
+# 本地工作室和测试世界
+/.mcs/
+/studio.json
+/world_*.json
+/world_icon.jpeg
+__pycache__/
+*.py[cod]
+/tests/
+
+# 文档、示例和维护脚本独立存放
+/docs/
+/tools/examples/
+/tools/benchmark_client.py
+/tools/generate_*.py
+/tools/preview_*.py
+/tools/react_symbols.py
+/tools/react_ui/node_modules/
+/tools/react_ui/README.md
+/tools/react_ui/editor.*
+/tools/react_ui/index.html
+/tools/react_ui/example/
+/resource/oreui_controls_old.json
