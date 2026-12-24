@@ -15,6 +15,7 @@ class NativeControl(GeometryControl):
         super().__init__(parent)
         self.path = path
         self.children = {'/label': Label(), '/value': Label()}
+        self.dirty = self.focused = False
         self.slider = 0.0
         self.toggle = False
         self.text = ''
@@ -123,6 +124,11 @@ class GroupControlTests(unittest.TestCase):
             return native
         self.ui.CreateChildControl = create
         self.ui.RemoveChildControl = self.remove_native
+        # 组合表单测试只提供编辑器的读写边界，真实编辑过程在 React 交互测试中回放。
+        def field(formId, index, control, cls, data):
+            control.SetEditText(data['value']['value'])
+            return control
+        self.ui._formText.formField = field
 
     def remove_native(self, control):
         if getattr(control, 'parent', None):
@@ -322,6 +328,7 @@ class GroupControlTests(unittest.TestCase):
         self.child(fid, 'slider').slider = 0.6
         self.child(fid, 'toggle').toggle = True
         self.child(fid, 'textfield').text = 'typed'
+        self.child(fid, 'textfield').dirty = True
         calls = []
         self.system.NotifyToServer = lambda event, data: calls.append((event, data))
         self.ui.Update()

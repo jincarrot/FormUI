@@ -14,7 +14,6 @@
     },
     "dark_panel_thin": {
         "type": "input_panel",
-        "is_swallow": true,
         "$header_bg_color": [
             0.28,
             0.29,
@@ -56,8 +55,7 @@
             },
             {
                 "header": {
-                    "type": "input_panel",
-                    "is_swallow": true,
+                    "type": "panel",
                     "anchor_from": "top_middle",
                     "anchor_to": "top_middle",
                     "size": [
@@ -111,7 +109,6 @@
     "namespace": "fui_ore_panels",
     "panel_base": {
         "type": "input_panel",
-        "is_swallow": true,
         "$header_bg_color": [
             0.95,
             0.95,
@@ -158,8 +155,7 @@
             },
             {
                 "header": {
-                    "type": "input_panel",
-                    "is_swallow": true,
+                    "type": "panel",
                     "anchor_from": "top_middle",
                     "anchor_to": "top_middle",
                     "size": [
@@ -205,7 +201,6 @@
     },
     "panel_base_thin": {
         "type": "input_panel",
-        "is_swallow": true,
         "$header_bg_color": [
             0.95,
             0.95,
@@ -252,8 +247,7 @@
             },
             {
                 "header": {
-                    "type": "input_panel",
-                    "is_swallow": true,
+                    "type": "panel",
                     "anchor_from": "top_middle",
                     "anchor_to": "top_middle",
                     "size": [
@@ -316,8 +310,6 @@
         ]
     },
     "scroll_panel@common.scrolling_panel": {
-        "type": "input_panel",
-        "is_swallow": true,
         "$scroll_background_image_control": "fui.blank",
         "$scroll_bar_and_track_size": [
             "100%c",
@@ -359,8 +351,6 @@
         "$show_background": true
     },
     "scroll_panel_thin@common.scrolling_panel": {
-        "type": "input_panel",
-        "is_swallow": true,
         "$scroll_background_image_control": "fui.blank",
         "$scroll_bar_and_track_size": [
             "100%c",
@@ -409,8 +399,7 @@
         "$use_touch_mode|default": true
     },
     "scroll_track": {
-        "type": "input_panel",
-        "is_swallow": true,
+        "type": "panel",
         "controls": [
             {
                 "main@fui.w": {
@@ -425,8 +414,7 @@
         ]
     },
     "scrolling_content": {
-        "type": "input_panel",
-        "is_swallow": true,
+        "type": "panel",
         "anchor_from": "top_middle",
         "anchor_to": "top_middle",
         "size": [

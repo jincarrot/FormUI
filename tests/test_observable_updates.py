@@ -23,7 +23,8 @@ class ObservableUpdateTests(unittest.TestCase):
 
     def load_environment(self, server):
         self.environments += 1
-        prefix = "_formui_observable_test_{}".format(self.environments)
+        package = "_formui_observable_test_{}".format(self.environments)
+        prefix = package + ".core"
 
         def module(name, package=False):
             result = types.ModuleType(name)
@@ -42,6 +43,8 @@ class ObservableUpdateTests(unittest.TestCase):
             spec.loader.exec_module(result)
             return result
 
+        # 保留 FormUI 包这一层，表单的文字层通过相对导入访问同级 react。
+        module(package, True).__path__ = [str(CORE.parent)]
         for suffix in ("", ".general", ".general.managers", ".utils", ".server"):
             module(prefix + suffix, True)
         system = types.SimpleNamespace(updates=[])
@@ -56,12 +59,15 @@ class ObservableUpdateTests(unittest.TestCase):
         environment.isServer = lambda: server
         environment.getServerSystem = lambda: system
         environment.getClientSystem = lambda: system
+        environment.getSystem = lambda: system
         observable = load(".general.observable", "general/observable.py").Observable
         manager = load(".general.managers.observable", "general/managers/observable.py")
         system.observableManager = manager.ObservableManager()
         config = module(prefix + ".config")
         config.Namespace = "test"
         config.SystemNameClient = "client"
+        config.SystemNameServer = "server"
+        load(".utils.request", "utils/request.py")
         engine = types.ModuleType("mod.server.extraServerApi")
         engine.GetServerSystemCls = lambda: object
         with patch.dict(sys.modules, {

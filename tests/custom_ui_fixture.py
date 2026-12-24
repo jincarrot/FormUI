@@ -12,6 +12,19 @@ class Label:
     def asLabel(self):
         return self
 
+    def GetPath(self):
+        return '/panel/label_%d' % id(self)
+
+    def GetTextColor(self):
+        return (1., 1., 1., 1.)
+
+    def SetAlpha(self, value):
+        self.alpha = value
+
+    def GetVisible(self):
+        # 这个替身只有文字与尺寸绑定，没有可绘制的原生视口。
+        return False
+
     def SetText(self, text):
         self.text = text
 

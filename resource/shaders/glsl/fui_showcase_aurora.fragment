@@ -1,0 +1,169 @@
+// __multiversion__
+precision highp float;
+#include "fragmentVersionCentroidUV.h"
+
+varying highp vec4 frame;
+varying highp vec4 first;
+varying highp vec4 second;
+
+float star(vec2 p, float radius)
+{
+    vec2 q = abs(p) / radius;
+    return exp(-14.0 * (q.x * q.y + dot(q, q) * .035));
+}
+
+float hash(vec2 p)
+{
+    vec3 q = fract(p.xyx * vec3(.11369, .13787, .1099));
+    q += dot(q, q.yzx + 19.19);
+    return fract((q.x + q.y) * q.z);
+}
+
+float noise2d(vec2 p)
+{
+    vec2 id = floor(p);
+    vec2 f = fract(p);
+    f = f * f * (3. - 2. * f);
+    return mix(mix(hash(id), hash(id + vec2(1., 0.)), f.x),
+               mix(hash(id + vec2(0., 1.)), hash(id + 1.), f.x), f.y);
+}
+
+vec3 aurora(vec2 p, float t, vec3 dust)
+{
+    float r = length(p);
+    float a = atan(p.y, p.x + .0001);
+    vec3 base = mix(first.rgb, second.rgb, .5 + .45 * sin(a - t));
+    vec3 light = base * (.24 * exp(-5. * abs(r - .57)) + .06 * exp(-2. * r));
+    light += dust;
+
+    // Several tilted ribbons share the same moving centre. Tint the folds by depth.
+    if (r < 1.18) {
+        for (int i = 0; i < 9; ++i) {
+            float k = float(i) / 8.;
+            float u = a + 1.7 * k + t;
+            float fold = sin(first.w * a - t * 2. + 2.4 * k);
+            float y = r - (.53 + .13 * cos(u * 2.) + .105 * fold + .15 * (k - .5));
+            float d = abs(y);
+            float face = .5 + .5 * sin(2. * u + fold);
+            float wire = .04 / (.04 + 13. * d);
+            vec3 tint = mix(first.rgb, second.rgb, .5 + .5 * cos(a - 3.1 * k - t));
+            light += tint * (wire * (.32 + face) + .16 * exp(-29. * d));
+            light += vec3(.64, .9, 1.) * (.28 * pow(wire, 3.) * face);
+        }
+        float focus = exp(-19.0 * r);
+        light += (star(p, .089) + focus) * (.7 + base) * (.92 + .08 * sin(t * 4.));
+        light += base * .43 * exp(-520. * abs(r - .9)) * smoothstep(.3, .9, sin(a * 3. - t));
+    }
+    light += (.65 + base) * star(p - .9 * vec2(cos(t), sin(t)), .036);
+    light += (.6 + base) * star(p - vec2(-1.08, .24), .043);
+    light += (.5 + base) * star(p - vec2(1.22, -.35), .026);
+    return light;
+}
+
+vec3 nebula(vec2 p, float t, vec3 dust)
+{
+    p.y *= 1.36;
+    float r = length(p);
+    float a = 3.2 * r - t * .35;
+    vec2 q = mat2(cos(a), sin(a), -sin(a), cos(a)) * p;
+    float cloud = 0.;
+    float weight = .55;
+    for (int i = 0; i < 5; ++i) {
+        cloud += weight * noise2d(4. * q + t * .08);
+        q = mat2(1.6, -1.2, 1.2, 1.6) * q + .3;
+        weight *= .51;
+    }
+    float arm = .5 + .5 * sin(2. * atan(p.y, p.x + .0001) + 2. * a + cloud * 3.);
+    float density = (cloud * cloud * 3.5) * (.28 + arm) * exp(-1.8 * r);
+    return dust * 1.6 + mix(second.rgb, first.rgb, smoothstep(.1, .7, density)) * density
+           + vec3(1., .77, .61) * (2.3 * exp(-6. * r) + star(p, .16));
+}
+
+vec3 ripple(vec2 p, float t)
+{
+    vec2 q = p;
+    for (int i = 0; i < 4; ++i) {
+        float n = float(i) + 1.;
+        q += .13 / n * sin(q.yx * (4. * n) + t * vec2(1., -1.) + n);
+    }
+    float r = length(p + .19 * q);
+    float wave = sin(26. * r - 4. * t - 2. * q.x);
+    float glint = pow(.5 + .5 * wave, 14.) * (.6 + .4 * sin(9. * q.x + t));
+    float caustic = abs(sin(q.x * 9.) + cos(q.y * 8. + t));
+    return second.rgb * (.12 + .08 * wave) + first.rgb * (.43 * exp(-9. * caustic) + glint)
+           + vec3(.7, 1., 1.) * pow(glint, 3.);
+}
+
+vec3 sunset(vec2 p, float t, vec3 dust)
+{
+    float r = length(p + vec2(0., .17));
+    vec3 sun = mix(first.rgb, second.rgb, smoothstep(-.52, .16, p.y));
+    float disk = (1. - smoothstep(.389, .395, r)) * step(.21, fract(14. * p.y + .15 * t));
+    vec3 sky = dust + sun * (.5 * exp(-3. * r) + .94 * disk);
+    float hill = .20 - .27 * abs(p.x) - .18 * noise2d(vec2(p.x * 6., 3.));
+    if (p.y > hill) sky = second.rgb * (.075 + .68 * exp(-90. * abs(hill - p.y)));
+    if (p.y > .21) {
+        float z = p.y + .01;
+        vec2 grid = abs(fract(vec2(p.x * 2. / z + .5, 2. / z + .7 * t)) - .5);
+        sky = mix(second.rgb, vec3(.21, .49, 1.), z) * (.12 + .68 * exp(-15. * min(grid.x, grid.y)));
+    }
+    return sky;
+}
+
+vec3 snow(vec2 p, float t)
+{
+    vec3 light = first.rgb * .045;
+    for (int i = 0; i < 4; ++i) {
+        float n = float(i) + 1.;
+        vec2 q = p * (2. * n) + vec2(.45 * sin(t + n) + t * .3, -t * (1. + .31 * n));
+        vec2 id = floor(q);
+        float seed = hash(id);
+        vec2 local = fract(q) - .2 - .6 * vec2(seed, hash(id + 3.));
+        float size = .038 + .054 * seed;
+        float flake = 1. - smoothstep(size * .27, size, length(local));
+        light += step(.49, seed) * (second.rgb * flake + first.rgb * star(local, size)) / n;
+    }
+    return light;
+}
+
+vec3 radar(vec2 p, float t)
+{
+    float r = length(p);
+    float sweep = mod(1.7 * t - atan(p.y, p.x + .0001), 6.283185);
+    float rings = abs(fract(r * 5. + .5) - .5);
+    float axes = min(abs(p.x), abs(p.y));
+    vec3 light = first.rgb * (.05 + .52 * exp(-37. * rings) + .25 * exp(-160. * axes));
+    light += first.rgb * (.58 * exp(-2. * sweep) + exp(-80. * sweep));
+    for (int i = 0; i < 8; ++i) {
+        float n = float(i);
+        vec2 pos = .69 * vec2(sin(4.2 * n), cos(1.1 * n)) + .045 * sin(t + n);
+        float age = mod(1.7 * t - atan(pos.y, pos.x), 6.283185);
+        float d = length(p - pos);
+        light += mix(first.rgb, second.rgb, fract(.7 * n)) * (.2 + exp(-age)) *
+                 (2. * exp(-65. * d) + exp(-180. * abs(d - age * .1)));
+    }
+    return light * (1. - smoothstep(.805, .816, r));
+}
+
+void main()
+{
+    vec2 p = (uv - .5) * vec2(frame.x, 1.) * 2.;
+    float t = frame.z;
+    float rim = smoothstep(.70, 1.0, max(abs(uv.x - .5), abs(uv.y - .5)) * 2.);
+    vec2 cell = floor(p * 10.);
+    float seed = hash(cell);
+    vec2 dotPos = fract(p * 10.) - .12 - .76 * vec2(seed, hash(cell + 7.5));
+    vec3 dust = vec3(.73, .89, 1.) * step(.75, seed) * star(dotPos, .04 + .08 * seed)
+              * (.65 + .35 * sin(t * 3. + seed * 20.));
+    vec3 light;
+    if (second.w < .5) light = aurora(p, t, dust);
+    else if (second.w < 1.5) light = nebula(p, t, dust);
+    else if (second.w < 2.5) light = ripple(p, t);
+    else if (second.w < 3.5) light = sunset(p, t, dust);
+    else if (second.w < 4.5) light = snow(p, t);
+    else light = radar(p, t);
+    float peak = max(light.r, max(light.g, light.b));
+    float alpha = (1. - exp(-2.4 * peak)) * (1. - rim);
+    vec3 rgb = light / max(.001, peak);
+    gl_FragColor = vec4(mix(rgb, vec3(1.), .62 * smoothstep(.84, 2.25, peak)), alpha * frame.y);
+}

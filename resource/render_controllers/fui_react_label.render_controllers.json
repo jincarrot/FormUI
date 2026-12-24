@@ -1,0 +1,19 @@
+{
+    "format_version": "1.10.0",
+    "render_controllers": {
+        "controller.render.fui_react_glyphs": {
+            "geometry": "Geometry.default",
+            "materials": [
+                { "*": "Material.default" }
+            ],
+            "textures": ["Texture.default", "Texture.symbols", "Texture.extra"]
+        },
+        "controller.render.fui_react_label": {
+            "geometry": "Geometry.default",
+            "materials": [
+                { "*": "Material.default" }
+            ],
+            "textures": ["Texture.default"]
+        }
+    }
+}

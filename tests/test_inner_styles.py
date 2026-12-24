@@ -52,6 +52,7 @@ class InnerStylesTests(unittest.TestCase):
             # Standalone innerStyles import above required no such replacement.
             environment = types.ModuleType('FormUI.core.utils.environment')
             environment.isServer = lambda: False
+            environment.registerSystem = lambda: None
             sys.modules[environment.__name__] = environment
             sys.modules['register'] = types.ModuleType('register')
             from FormUI import lib

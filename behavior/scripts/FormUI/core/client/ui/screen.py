@@ -41,6 +41,8 @@ class _Screen(GridLayoutMixin, BindingMixin):
         self.__formOrder = []
         self.toggles = []
         self.sliders = []
+        from ....react._classic import TextLayer
+        self._formText = TextLayer(self)
         self.textfields = []
         self.observables = []
         self._resetBindings()
@@ -48,6 +50,7 @@ class _Screen(GridLayoutMixin, BindingMixin):
         self.__pendingCustomUpdates = {}
         self.__customControls = {}
         self.__nativeControls = {}
+        self.__reactRoots = {}
         self.__creatingForms = set()
         self.__flushingCustomUpdates = set()
         self.__deferredFormUpdates = {}
@@ -160,6 +163,11 @@ class _Screen(GridLayoutMixin, BindingMixin):
                 if not self._destroyed:
                     self.RemoveChildControl(root)
                 return
+            # Keep world input outside the form available, even on a full-screen HUD host.
+            if formData.get('options', {}).get('combineUI') and hasattr(root, 'asInputPanel'):
+                panel = root.asInputPanel()
+                if panel is not None:
+                    panel.SetIsSwallow(True)
             formData['defaultSize'] = deepcopy((root.GetFullSize('x'), root.GetFullSize('y')))
             formData['defaultOffset'] = deepcopy((root.GetFullPosition('x'), root.GetFullPosition('y')))
             if not moreui and not self._layoutRootGrid(formId, root):
@@ -198,6 +206,7 @@ class _Screen(GridLayoutMixin, BindingMixin):
 
     def onClose(self, data):
         formId = data['AddTouchEventParams']['formId']
+        self._syncTextfields(formId)
         self._closeForm(formId, 'api' if 'closeByInterface' in data else 'user')
 
     def _closeForm(self, formId, reason):
@@ -213,7 +222,24 @@ class _Screen(GridLayoutMixin, BindingMixin):
             finally:
                 notifyFormClosed(self._system, formId, reason)
 
+    def _registerReactRoot(self, parent, root):
+        """Custom 和 Group 在各自的原生控件移除时一起卸载。"""
+        for formId, controls in self.__nativeControls.items():
+            for address, control in controls.items():
+                if control is parent:
+                    self.__reactRoots[root] = (formId, address)
+                    return lambda: self.__reactRoots.pop(root, None)
+        root._watchHost(getattr(self, '_hostNode', self))
+        return root._removeListener
+
+    def _releaseReactRoots(self, formId, matches=None):
+        for root, (owner, address) in list(self.__reactRoots.items()):
+            if owner == formId and (matches is None or matches(address)):
+                root._dispose(True)
+
     def _removeForm(self, formId):
+        self._formText.release(formId)
+        self._releaseReactRoots(formId)
         del self.forms[formId]
         self._forgetFormBindings(formId)
         self._gridPlans.pop(formId, None)
@@ -265,6 +291,7 @@ class _Screen(GridLayoutMixin, BindingMixin):
             style = self.forms[formId]['style']
             visible = bool(style['visible']['value'])
             control.SetVisible(visible and not hiddenByLaterForm)
+            self._formText.show(formId, visible and not hiddenByLaterForm)
             if visible and style['hideOtherForms']['value']:
                 hiddenByLaterForm = True
 
@@ -344,10 +371,8 @@ class _Screen(GridLayoutMixin, BindingMixin):
         if isinstance(labelPaths, str):
             labelPaths = [labelPaths]
         for path in labelPaths:
-            try:
-                control.GetChildByPath(path).asLabel().SetText(value)
-            except:
-                pass
+            self._formText.caption(formId, controlIndex, control.GetChildByPath(path), value,
+                                   'center' if '/default/' in path or '/hover/' in path or '/pressed/' in path else None)
 
     def setFormTitle(self, formId, titlePath, value):
         if not titlePath:
@@ -355,7 +380,7 @@ class _Screen(GridLayoutMixin, BindingMixin):
         control = self._formControl(formId, titlePath)
         if not control:
             return
-        control.asLabel().SetText(str(value))
+        self._formText.caption(formId, -1, control, value, 'center')
         self.forms[formId]['title']['value'] = value
 
     def setFormContent(self, formId, contentPath):
@@ -553,7 +578,7 @@ class _Screen(GridLayoutMixin, BindingMixin):
             paths = [paths]
         scale = getFontScale(value)
         for path in paths:
-            root.GetChildByPath(path).asLabel().SetTextFontSize(scale)
+            self._formText.scale(formId, index, root.GetChildByPath(path), scale)
 
     def setSliderProperties(self, formId, index, controlCls, c):
         slider = c.GetChildByPath(controlCls.options['sliderPath'])
@@ -568,19 +593,16 @@ class _Screen(GridLayoutMixin, BindingMixin):
         self._trackInput(self.sliders, {"control": slider, "formId": formId, "index": index, "value": sliderValue, "minValue": controlData['minValue']['value'], "maxValue": controlData['maxValue']['value'], "step": controlData['step']['value'], "valuePaths": controlCls.options['valuePaths'], "lastPercentage": percentage})
         slider.SetSliderValue(percentage)
         for valuePath in controlCls.options['valuePaths']:
-            c.GetChildByPath(valuePath).asLabel().SetText(str(sliderValue))
+            self._formText.caption(formId, index, c.GetChildByPath(valuePath), sliderValue)
         self.setControlLabel(formId, index, controlCls.options['labelPaths'], controlData['label']['value'], c)
 
     def setTextfieldProperties(self, formId, index, controlCls, c):
-        textfield = c.GetChildByPath(controlCls.options['textfieldPath'])
-        if not textfield:
-            return
-        textfield = textfield.asTextEditBox()
-        if not textfield:
-            return
         controlData = self._getControlData(formId, index)
-        self._trackInput(self.textfields, {"control": textfield, "formId": formId, "index": index, "value": controlData['value']['value']})
-        textfield.SetEditText(str(controlData['value']['value']))
+        field = self._formText.formField(formId, index, c, controlCls, controlData)
+        if field is None:
+            return
+        self._trackInput(self.textfields, {'control': field, 'formId': formId,
+                                           'index': index, 'value': controlData['value']['value']})
         self.setControlLabel(formId, index, controlCls.options['labelPaths'], controlData['label']['value'], c)
 
     def setDropdownProperties(self, formId, index, controlCls, c, windowKey=None):
@@ -611,12 +633,12 @@ class _Screen(GridLayoutMixin, BindingMixin):
                 itemControl = rows[itemIndex]
             itemControl.asButton().AddTouchEventParams()
             itemControl.asButton().SetButtonTouchUpCallback(lambda data, itemIndex=item['value']['value'], itemLabel=item['label']['value']: self.onDropdownItemClick(formId, index, itemIndex, itemLabel))
-            itemControl.GetChildByPath("/button_label").asLabel().SetText(item['label']['value'])
+            self._formText.caption(formId, index, itemControl.GetChildByPath("/button_label"), item['label']['value'])
             height = itemControl.GetFullSize("y")['absoluteValue']
             itemControl.SetFullPosition("y", {"absoluteValue": itemIndex * height})
         content.SetFullSize("y", {"absoluteValue": len(items) * height + 2})
         for labelPath in controlCls.options['boxLabelPaths']:
-            dropdown.GetChildByPath(labelPath).asLabel().SetText(str(current))
+            self._formText.caption(formId, index, dropdown.GetChildByPath(labelPath), current)
         self.setControlLabel(formId, index, controlCls.options['labelPaths'], controlData['label']['value'], c)
 
     def _trackInput(self, records, record):
@@ -648,6 +670,7 @@ class _Screen(GridLayoutMixin, BindingMixin):
                             existing[int(name[4:])] = content.GetChildByPath('/' + name)
         elif previous:
             for row, key in previous['rows']:
+                self._formText.release(formId, path=row.GetPath())
                 self.RemoveChildControl(row)
         state = {'root': c, 'rows': [], 'markers': {}, 'selectedMarker': None}
         states[index] = state
@@ -663,17 +686,18 @@ class _Screen(GridLayoutMixin, BindingMixin):
             row.SetFullSize('y', {'absoluteValue': height, 'relativeValue': 0.0, 'followType': 'parent'})
             row.SetFullPosition('y', {'absoluteValue': position * height, 'relativeValue': 0.0, 'followType': 'parent'})
             for path in controlCls.options['itemLabelPaths']:
-                row.GetChildByPath(path).asLabel().SetText(item['label'])
+                self._formText.caption(formId, index, row.GetChildByPath(path), item['label'])
             button = row.GetChildByPath(controlCls.options['itemButtonPath']).asButton()
             button.AddTouchEventParams()
             button.SetButtonTouchUpCallback(
                 lambda event, key=item['value'], owner=state: self.onListviewItemClick(formId, index, key, owner))
         for row in existing.values():
+            self._formText.release(formId, path=row.GetPath())
             self.RemoveChildControl(row)
         content.SetFullSize('y', {'absoluteValue': len(items) * height,
                                   'relativeValue': 0.0, 'followType': 'parent'})
         empty = c.GetChildByPath(controlCls.options['emptyLabelPath'])
-        empty.asLabel().SetText(unwrapWrappedValue(data['style'].get('emptyText', wrapVariable('暂无内容'))))
+        self._formText.caption(formId, index, empty, unwrapWrappedValue(data['style'].get('emptyText', wrapVariable('暂无内容'))))
         empty.SetVisible(not items)
         self.setControlLabel(formId, index, controlCls.options['labelPaths'], data['label']['value'], c)
         self._refreshListviewSelection(formId, index, controlCls)
@@ -716,6 +740,8 @@ class _Screen(GridLayoutMixin, BindingMixin):
         pass
 
     def onButtonClick(self, formId, callbackId):
+        if callbackId:
+            self._syncTextfields(formId)
         from ...utils.environment import getClientSystem
         form = self.forms.get(formId)
         if form is None:
@@ -912,6 +938,8 @@ class _Screen(GridLayoutMixin, BindingMixin):
             ancestorNames.append(self._getControlData(formId, key)['style']['class']['value'])
         self._prepareGroup(supplied, tuple(ancestorNames))
         matches = lambda key: isinstance(key, tuple) and key[:len(address)] == address
+        self._releaseReactRoots(formId, matches)
+        self._formText.release(formId, matches)
         old = self.getControl(formId, address)
         for entries in (self.sliders, self.toggles, self.textfields):
             entries[:] = [entry for entry in entries if not (entry['formId'] == formId and matches(entry['index']))]
@@ -1042,11 +1070,11 @@ class _Screen(GridLayoutMixin, BindingMixin):
                     self._refreshListviewSelection(formId, index, controlCls)
                 emptyText = control['style'].get('emptyText')
                 if emptyText is not None and shouldUpdate(emptyText, obId):
-                    self.getControl(formId, index).GetChildByPath(
-                        controlCls.options['emptyLabelPath']).asLabel().SetText(emptyText['value'])
+                    empty = self.getControl(formId, index).GetChildByPath(controlCls.options['emptyLabelPath'])
+                    self._formText.caption(formId, index, empty, emptyText['value'])
             if "label" in control:
                 if shouldUpdate(control['label'], obId):
-                    self.setControlLabel(formId, index, controlCls.options["labelPaths"], str(value))
+                    self.setControlLabel(formId, index, controlCls.options["labelPaths"], value)
                     control['label']['value'] = value
             if controlCls.typeId == ControlType.Slider and any(
                     shouldUpdate(control[key], obId) for key in ('value', 'minValue', 'maxValue', 'step')):
@@ -1055,9 +1083,9 @@ class _Screen(GridLayoutMixin, BindingMixin):
                 if shouldUpdate(control['value'], obId):
                     c = self.getControl(formId, index)
                     if controlCls.typeId == ControlType.Textfield:
-                        c.GetChildByPath(controlCls.options['textfieldPath']).asTextEditBox().SetEditText(str(value))
                         record = self.__inputRecords.get(formId, {}).get(index)
                         if record is not None:
+                            record['control'].SetEditText(value)
                             record['value'] = value
                     elif controlCls.typeId == ControlType.Dropdown:
                         label = ""
@@ -1066,7 +1094,7 @@ class _Screen(GridLayoutMixin, BindingMixin):
                                 label = item['label']['value']
                                 break
                         for labelPath in controlCls.options['boxLabelPaths']:
-                            c.GetChildByPath(controlCls.options['dropdownPath'] + labelPath).asLabel().SetText(str(label))
+                            self._formText.caption(formId, index, c.GetChildByPath(controlCls.options['dropdownPath'] + labelPath), label)
                     control['value']['value'] = value
             if "state" in control:
                 if shouldUpdate(control['state'], obId):
@@ -1096,7 +1124,7 @@ class _Screen(GridLayoutMixin, BindingMixin):
         percentage = getSliderPercentage(value, data['minValue']['value'], data['maxValue']['value'], data['step']['value'])
         root.GetChildByPath(cls.options['sliderPath']).asSlider().SetSliderValue(percentage)
         for path in cls.options['valuePaths']:
-            root.GetChildByPath(path).asLabel().SetText(str(value))
+            self._formText.caption(formId, index, root.GetChildByPath(path), value)
         record = self.__inputRecords.get(formId, {}).get(index)
         if record is not None:
             for key in ('minValue', 'maxValue', 'step'):
@@ -1179,7 +1207,7 @@ class _Screen(GridLayoutMixin, BindingMixin):
         controlCls = self.controlManager.get(controlData['style']['class']['value'])
         control = self.getControl(formId, index)
         for labelPath in controlCls.options['boxLabelPaths']:
-            control.GetChildByPath(controlCls.options['dropdownPath'] + labelPath).asLabel().SetText(str(label))
+            self._formText.caption(formId, index, control.GetChildByPath(controlCls.options['dropdownPath'] + labelPath), label)
         if controlData['value']['value'] != value:
             self.onDropdownValueUpdate(formId, index, value)
             controlData['value']['value'] = value
@@ -1229,10 +1257,15 @@ class _Screen(GridLayoutMixin, BindingMixin):
                                   'relativeValue': 0.0, 'followType': 'parent'})
 
     def _hasFrameWork(self):
-        return bool(self._gridWatches or self.__repeatFuncs or self.toggles or self.sliders or self.textfields)
+        return bool(self._formText.captions or self._gridWatches or self.__repeatFuncs or self.toggles or self.sliders or self.textfields or self.__reactRoots)
 
     def Update(self):
         self._updateGridLayouts()
+        self._formText.tick()
+        if self.__reactRoots:
+            visible = getTopScreenNode() is getattr(self, '_hostNode', self)
+            for root in list(self.__reactRoots):
+                root.tick(visible)
         pending, self.__repeatFuncs = self.__repeatFuncs, []
         survivors = []
         for funcData in pending:
@@ -1281,22 +1314,30 @@ class _Screen(GridLayoutMixin, BindingMixin):
                 if value != data['value']:
                     root = self.getControl(data['formId'], data['index'])
                     for valuePath in data['valuePaths']:
-                        root.GetChildByPath(valuePath).asLabel().SetText(str(value))
+                        self._formText.caption(data['formId'], data['index'], root.GetChildByPath(valuePath), value)
                     data['value'] = value
                     self._getControlData(data['formId'], data['index'])['value']['value'] = value
                     self.onSliderUpdate(data['formId'], data['index'], value)
             except:
                 continue
+        self._syncTextfields()
+
+    def _syncTextfields(self, formId=None):
+        # The IME feeds only the active editor. Submit also flushes same-frame input.
         for data in tuple(self.textfields):
+            if formId is not None and formId != data['formId']:
+                continue
             if not self._inputIsAlive(data):
                 continue
-            try:
-                value = data['control'].GetEditText()
-                if value != data['value']:
-                    data['value'] = value
-                    self.onTextfieldUpdate(data['formId'], data['index'], value)
-            except:
+            field = data['control']
+            if not field.dirty and not (formId is not None and field.focused):
                 continue
+            value = field.GetEditText()
+            field.dirty = False
+            if data['value'] != value:
+                data['value'] = value
+                self._getControlData(data['formId'], data['index'])['value']['value'] = value
+                self.onTextfieldUpdate(data['formId'], data['index'], value)
 
     def addRepeatFunc(self, function, times):
         if not self._destroyed:

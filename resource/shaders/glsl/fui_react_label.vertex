@@ -1,0 +1,80 @@
+// __multiversion__
+precision highp float;
+#include "vertexVersionCentroidUV.h"
+
+attribute vec2 TEXCOORD_0;
+uniform vec4 EXTRA_ACTOR_UNIFORM1;
+uniform vec4 EXTRA_ACTOR_UNIFORM2;
+uniform vec4 EXTRA_ACTOR_UNIFORM3;
+uniform vec4 EXTRA_ACTOR_UNIFORM4;
+varying highp vec4 glyphColor;
+varying highp float boldOffset;
+varying highp vec4 box;
+varying highp vec4 radii;
+varying highp vec4 edgeColor;
+
+vec3 unpackColor(float rgb)
+{
+    return vec3(floor(rgb / 65536.0), mod(floor(rgb / 256.0), 256.0), mod(rgb, 256.0)) / 255.0;
+}
+
+float glyphAt(vec4 group, float index)
+{
+    if (index < 0.5) return group.x;
+    if (index < 1.5) return group.y;
+    if (index < 2.5) return group.z;
+    return group.w;
+}
+
+void main()
+{
+    float vertex = floor(TEXCOORD_0.x * 16.0 + 0.5);
+    float index = floor(vertex * 0.5);
+    vec2 corner = vec2(vertex - index * 2.0, floor(TEXCOORD_0.y + 0.5));
+    box = vec4(0.0);
+    radii = vec4(0.0);
+    edgeColor = vec4(0.0);
+    if (EXTRA_ACTOR_UNIFORM2.z < 0.0) {
+        // A panel uses one face. The other seven collapse outside the viewport.
+        vec2 pos = EXTRA_ACTOR_UNIFORM1.xy + corner.x * EXTRA_ACTOR_UNIFORM1.zw
+                   + corner.y * EXTRA_ACTOR_UNIFORM2.xy;
+        gl_Position = index < 0.5 ? vec4(pos, 0.0, 1.0) : vec4(2.0, 2.0, 0.0, 1.0);
+        uv = corner;
+        boldOffset = 0.0;
+        radii = EXTRA_ACTOR_UNIFORM3;
+        float code = EXTRA_ACTOR_UNIFORM4.w;
+        box.xy = vec2(-EXTRA_ACTOR_UNIFORM2.z, EXTRA_ACTOR_UNIFORM2.w);
+        box.z = code < 0.0 ? 0.0 : floor(code / 256.0) / 64.0;
+        box.w = code < 0.0 ? floor(-code / 2.0) : 0.0;
+        float alpha = code < 0.0 ? -code - box.w * 2.0 : mod(code, 256.0) / 255.0;
+        glyphColor = vec4(unpackColor(EXTRA_ACTOR_UNIFORM4.x), EXTRA_ACTOR_UNIFORM4.y);
+        edgeColor = vec4(unpackColor(EXTRA_ACTOR_UNIFORM4.z), alpha);
+        return;
+    }
+    float code = index < 4.0 ? glyphAt(EXTRA_ACTOR_UNIFORM3, index)
+                             : glyphAt(EXTRA_ACTOR_UNIFORM4, index - 4.0);
+    // One face can select its own page, including within a mixed-font run.
+    float offset = floor(code / 32768.0);
+    float cell = code - offset * 32768.0;
+    box.z = floor(cell / 8192.0);
+    cell -= box.z * 8192.0;
+    float columns = box.z < 1.5 ? 128.0 : 32.0;
+    vec2 tile = vec2(mod(cell, columns), floor(cell / columns));
+    // Glyph coordinates use packed texels. Keep bold samples inside this cell.
+    uv = (tile + corner) * 32.0;
+    box.y = tile.x * 32.0 + 0.5;
+    vec2 local = (corner - 0.5) * (32.0 / 26.0) + vec2(offset / 64.0, 0.0);
+    vec2 position = EXTRA_ACTOR_UNIFORM1.xy + local.x * EXTRA_ACTOR_UNIFORM1.zw
+                    + local.y * EXTRA_ACTOR_UNIFORM2.xy;
+    gl_Position = code > 0.0 ? vec4(position, 0.0, 1.0) : vec4(2.0, 2.0, 0.0, 1.0);
+    float textAlpha = abs(EXTRA_ACTOR_UNIFORM2.w);
+    // Upright glyphs counter-rotate the UVs within a vertical run.
+    if (textAlpha >= 256.0) {
+        uv = (tile + vec2(1.0 - corner.y, corner.x)) * 32.0;
+        textAlpha -= 256.0;
+    }
+    box.w = -floor(textAlpha * 0.5) / 16.0;
+    radii = vec4(tile * 32.0 + 0.5, tile * 32.0 + 31.5);
+    glyphColor = vec4(unpackColor(EXTRA_ACTOR_UNIFORM2.z), mod(textAlpha, 2.0));
+    boldOffset = EXTRA_ACTOR_UNIFORM2.w < 0.0 ? 0.8125 : 0.0;
+}

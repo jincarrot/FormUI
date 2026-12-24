@@ -59,7 +59,7 @@ form.show(playerId, onClose=lambda args: handle_close(args.playerId, args.closeR
 
 `Form.create(title="", style=None, theme=None, grid=None, layout=None, root=None)` 的 `root` 是已注册的 `Panel` 或 `ScrollingPanel` 标识。省略时沿用 `style['class']` 或主题提供的默认滚动面板。同时传入两项时，`root` 优先。
 
-`fui:panel` 是内置的透明固定面板，适合 HUD 和固定尺寸卡片。它和库自带的其他原生面板都使用 `type: "input_panel"` 和 `is_swallow: true`。表单支持 Grid、Observable、按钮回调和预生成模板。需要局部滚动时，在面板内添加 `ListView`。
+`fui:panel` 是内置的透明固定面板，适合 HUD 和固定尺寸卡片。表单支持 Grid、Observable、按钮回调和预生成模板。需要局部滚动时，在面板内添加 `ListView`。
 
 ```python
 from FormUI.lib import Form, Observable
@@ -113,7 +113,7 @@ def show_settings(playerId):
 
 调用 `form.close(playerId)` 或点击表单自带的关闭按钮，只移除该表单的控件。宿主被其他界面覆盖时，仍可以按 Form 实例更新或关闭它。`Screen.closeAllForms()` 也会移除嵌入的表单。宿主自身关闭后，其附属表单随之关闭。
 
-HUD 的全屏挂载层也会吞掉它收到的点击，避免点击传入游戏世界。关闭该层的最后一张表单时，FormUI 会移除挂载层。[网易 JSON UI 文档](https://github.com/MCNeteaseDevs/netease-bedrock-wiki/blob/main/mcguide/18-%E7%95%8C%E9%9D%A2%E4%B8%8E%E4%BA%A4%E4%BA%92/30-UI%E8%AF%B4%E6%98%8E%E6%96%87%E6%A1%A3.md#input_panel)
+启用 `combineUI` 时，FormUI 只在每张表单的根控件上调用 `SetIsSwallow(True)`，防止面板内的点击和滑动传给游戏世界。全屏挂载层、布局和控件外观使用普通面板，表单外仍可操作世界。自定义根控件请使用 `input_panel`，普通 `panel` 不支持此设置。关闭最后一张表单后会移除挂载层。[网易 JSON UI 文档](https://github.com/MCNeteaseDevs/netease-bedrock-wiki/blob/main/mcguide/18-%E7%95%8C%E9%9D%A2%E4%B8%8E%E4%BA%A4%E4%BA%92/30-UI%E8%AF%B4%E6%98%8E%E6%96%87%E6%A1%A3.md#input_panel)
 
 需要区分关闭原因时，可在显示时传入 `onClose`。
 
@@ -151,6 +151,25 @@ stop()                              # 重复取消无副作用
 `map` 也传入数据副本，转换器应为无副作用的计算函数。派生值的业务写入应作用于源 Observable。建议在构建表单时创建并保存派生值，重开表单时复用，避免每次显示都创建新映射。现有管理器仍按会话保留 Form/Observable，当前未引入跨端自动销毁协议。
 
 更新事件的旧约定保持不变：`subscribe` / `watch` 的变更回调参数是新值，回调期间 `getValue()` 仍返回旧值。相同值不重复通知。watch 的初次通知是当前值，不属于一次变更；传 `immediate=False` 可跳过。首次通知抛错时会自动取消本次订阅。
+
+### Observable 数学函数
+
+从 `FormUI.math` 导入数学函数，参数可混用数值和 `Observable`。函数立即返回计算好的派生 `Observable`，任一输入变化时会重新计算。`pi`、`e` 和 `tau` 可以直接作为数值常量使用。
+
+```python
+from FormUI import math as obs_math
+from FormUI.lib import Observable
+
+value = Observable.create(-0.4)
+limit = Observable.create(0.75)
+alpha = obs_math.min(obs_math.abs(value), limit)
+value.setValue(-0.9)  # alpha.getValue() 为 0.75
+
+# 界面显示后，将结果赋给图像控件的透明度。
+icon.alpha = alpha
+```
+
+`min` 和 `max` 可接收多个参数，也可接收一个序列。`sum` 和 `fsum` 接收序列。序列里的各项可单独绑定 `Observable`，也可以传入一个保存了整组数值的 `Observable`。`clamp(value, minimum, maximum)` 用于限幅，`lerp(start, end, t)` 用于线性插值。`sin`、`cos`、`sqrt`、`log` 和其他标准数学函数沿用 Python 的参数和定义域。
 
 ## 目标玩家和显示状态
 

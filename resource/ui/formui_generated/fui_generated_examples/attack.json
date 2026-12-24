@@ -10,8 +10,7 @@
   },
   "attack__formui_v1_d5f5d166df9663e217467fc1@fui_generated_examples.attack": {},
   "attack__formui_v1_d5f5d166df9663e217467fc1_body": {
-    "type": "input_panel",
-    "is_swallow": true,
+    "type": "panel",
     "anchor_from": "top_left",
     "anchor_to": "top_left",
     "size": [
@@ -21,8 +20,7 @@
     "controls": [
       {
         "_formui_body_v1": {
-          "type": "input_panel",
-          "is_swallow": true,
+          "type": "panel",
           "size": [
             0,
             0

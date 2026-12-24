@@ -1,8 +1,7 @@
 {
     "namespace": "fui_ore_sliders",
     "slider": {
-        "type": "input_panel",
-        "is_swallow": true,
+        "type": "panel",
         "anchor_from": "top_left",
         "anchor_to": "top_left",
         "size": [
@@ -82,8 +81,7 @@
         "texture": "textures/ui/slider_background_hover"
     },
     "slider_bar_default": {
-        "type": "input_panel",
-        "is_swallow": true,
+        "type": "panel",
         "offset": [
             0,
             "-2px"
@@ -244,8 +242,7 @@
         ]
     },
     "slider_button_hover_layout": {
-        "type": "input_panel",
-        "is_swallow": true,
+        "type": "panel",
         "controls": [
             {
                 "base@fui_ore_base.box_thin": {
@@ -260,8 +257,7 @@
     },
     "slider_button_indent_layout@fui_ore_sliders.slider_button_layout": {},
     "slider_button_layout": {
-        "type": "input_panel",
-        "is_swallow": true,
+        "type": "panel",
         "controls": [
             {
                 "base@fui_ore_base.box_thin": {}

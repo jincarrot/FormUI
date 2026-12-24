@@ -1,0 +1,95 @@
+{
+    "namespace": "fui_react",
+    "screen": {
+        "type": "screen",
+        "controls": [
+            {
+                "panel@fui.embedded_root": {}
+            }
+        ]
+    },
+    "mount": {
+        "type": "panel",
+        "anchor_from": "center",
+        "anchor_to": "center",
+        "size": ["100%", "100%"]
+    },
+    "clip@fui.embedded_root": {
+        "clips_children": true
+    },
+    "image@fui.w": {
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "keep_ratio": false
+    },
+    "item": {
+        "type": "custom",
+        "renderer": "inventory_item_renderer",
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "size": [32, 32],
+        "property_bag": {
+            "#item_id_aux": 0
+        }
+    },
+    "doll": {
+        "type": "custom",
+        "renderer": "netease_paper_doll_renderer",
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "rotation": "none",
+        "enable_scissor_test": true,
+        "screen_scale": 1.0
+    },
+    "run@doll": {
+        "enable_scissor_test": true
+    },
+    "input_background": {
+        "type": "panel",
+        "size": ["100%", "100%"]
+    },
+    "multiline_input@common.multiline_text_edit_box": {
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "enabled": true,
+        "enabled_newline": true,
+        "$text_edit_box_enabled_binding_type": "none",
+        "$text_edit_box_content_binding_type": "none",
+        "$text_box_name": "#fui_react_multiline",
+        "$text_edit_box_content_binding_name": "#fui_react_multiline",
+        "$text_background_default": "fui_react.input_background",
+        "$text_background_hover": "fui_react.input_background",
+        "$text_edit_text_control": "display_text",
+        "$place_holder_text": ""
+    },
+    "input@fui_ore_textfields.textfield_control": {
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "$text_background_default": "fui_react.input_background",
+        "$text_background_hover": "fui_react.input_background",
+        "$text_box_text_color": [0.067, 0.067, 0.067],
+        "$text_edit_text_control": "display_text",
+        "$place_holder_text": ""
+    },
+    "button": {
+        "type": "button",
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "is_handle_button_move_event": true,
+        "button_mappings": [
+            {
+                "from_button_id": "button.menu_select",
+                "to_button_id": "#fui_react_click",
+                "mapping_type": "pressed"
+            }
+        ],
+        "default_control": "default",
+        "hover_control": "hover",
+        "pressed_control": "pressed",
+        "controls": [
+            { "default": { "type": "panel" } },
+            { "hover": { "type": "panel" } },
+            { "pressed": { "type": "panel" } }
+        ]
+    }
+}

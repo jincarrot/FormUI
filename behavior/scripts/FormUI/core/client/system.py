@@ -4,6 +4,8 @@ from weakref import WeakSet
 from ..config import Namespace, SystemNameServer
 from ..utils.ui import getTopScreenNode, isFormScreen, notifyFormClosed
 from ..utils.bindings import FormBindings
+from ..utils.request import RequestProcesser
+from .UIStructure import UIStructure
 
 ClientSystem = c.GetClientSystemCls()
 
@@ -25,11 +27,30 @@ class Client(ClientSystem):
         self.__embeddedScreens = {}
         self.__embeddedListeners = []
         self.__nextPanelId = 0
+        self.__nextTaskId = 0
         self.__embeddedFrame = 0
         self.__destroying = False
+        self.__requestFunctions = {}
         self.listenEvents()
 
+    def requestData(self, dataId):
+        self.NotifyToServer("requestData", {
+            "dataId": dataId,
+            "playerId": c.GetLocalPlayerId(),
+            "taskId": self.__nextTaskId
+        })
+        processer = RequestProcesser(self.__nextTaskId)
+        self.__nextTaskId += 1
+        return processer.getReturn()
+
+    def registerRequest(self, requestId, callback):
+        self.__requestFunctions[requestId] = callback
+
+    def onRequest(self, data):
+        self.NotifyToClient("returnData%s" % data['taskId'], {"value": self.__requestFunctions.get(data['dataId'])()})
+
     def listenEvents(self):
+        self.ListenForEvent(Namespace, SystemNameServer, "requestData", self, self.onRequest)
         self.ListenForEvent(c.GetEngineNamespace(), c.GetEngineSystemName(), "UiInitFinished", self, self.UIInit)
         self.ListenForEvent(Namespace, SystemNameServer, "applyObservableUpdate", self, self.applyObservableUpdate)
         self.ListenForEvent(Namespace, SystemNameServer, "registerControl", self, self.registerControl)
@@ -345,3 +366,7 @@ class Client(ClientSystem):
 
     def setDefaultStyle(self, data):
         self.screen.setDefaultStyle(data['controlType'], data['style'])
+
+    def getUIStructure(self):
+        screenNode = getTopScreenNode()
+        return UIStructure(screenNode) if screenNode else None

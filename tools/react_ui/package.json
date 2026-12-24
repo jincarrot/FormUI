@@ -1,0 +1,22 @@
+{
+  "name": "formui-react-jsonui",
+  "version": "1.1.0",
+  "description": "Compile React JSX into NetEase JSON UI for FormUI",
+  "private": true,
+  "main": "./formui-react.js",
+  "module": "./index.mjs",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.mjs",
+      "require": "./formui-react.js"
+    }
+  },
+  "scripts": {
+    "build": "node build.cjs"
+  },
+  "devDependencies": {
+    "@babel/parser": "7.29.17"
+  }
+}

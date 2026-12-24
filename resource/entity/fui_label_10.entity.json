@@ -1,0 +1,22 @@
+{
+    "format_version": "1.10.0",
+    "minecraft:client_entity": {
+        "description": {
+            "identifier": "formui:fui_label_10",
+            "materials": {
+                "default": "fui_react_label"
+            },
+            "textures": {
+                "default": "textures/ui/fui_fonts/sans_00",
+                "symbols": "textures/ui/fui_fonts/sans_01",
+                "extra": "textures/ui/fui_fonts/sans_02"
+            },
+            "geometry": {
+                "default": "geometry.fui_react_label"
+            },
+            "render_controllers": [
+                "controller.render.fui_react_glyphs"
+            ]
+        }
+    }
+}

@@ -123,10 +123,13 @@ class FlutterUITests(unittest.TestCase):
                     self.assertEqual(native['size'], self.switch_size)
                     for key in ('$checked_control', '$unchecked_control'):
                         self.assertIn(native[key], self.templates)
-                elif control['type'] in ('slider', 'textfield'):
-                    path = options['sliderPath' if control['type'] == 'slider' else 'textfieldPath']
-                    self.assertEqual(self.child(root, path)['type'],
-                                     'slider' if control['type'] == 'slider' else 'edit_box')
+                elif control['type'] == 'slider':
+                    self.assertEqual(self.child(root, options['sliderPath'])['type'], 'slider')
+                elif control['type'] == 'textfield':
+                    slot = self.child(root, options['textfieldPath'])
+                    self.assertEqual(slot['type'], 'panel')
+                    self.child(slot, '/field_background')
+                    self.assertFalse(self.child(slot, '/field_focus')['visible'])
                 for path in options.get('labelPaths', []):
                     if control['type'] != 'button':
                         self.child(root, path)

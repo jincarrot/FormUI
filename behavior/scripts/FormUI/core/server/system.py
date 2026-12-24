@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 import mod.server.extraServerApi as s
 from ..config import Namespace, SystemNameClient
+from ..utils.request import RequestProcesser
 
 ServerSystem = s.GetServerSystemCls()
 
@@ -17,8 +18,26 @@ class Server(ServerSystem):
         self.controlManager = ControlManager()
         self.screen = Screen()
         self.listenEvents()
+        self.__nextTaskId = 0
+        self.__requestFunctions = {}
+
+    def request(self, dataId, target):
+        self.NotifyToClient(target, "requestData", {
+            "taskId": self.__nextTaskId,
+            "dataId": dataId
+        })
+        processer = RequestProcesser(self.__nextTaskId)
+        self.__nextTaskId += 1
+        return processer.getReturn()
+
+    def registerRequest(self, requestId, callback):
+        self.__requestFunctions[requestId] = callback
+
+    def onRequest(self, data):
+        self.NotifyToClient(data['playerId'], "returnData%s" % data['taskId'], {"value": self.__requestFunctions.get(data['dataId'])(data['playerId'])})
 
     def listenEvents(self):
+        self.ListenForEvent(Namespace, SystemNameClient, "requestData", self, self.onRequest)
         self.ListenForEvent(Namespace, SystemNameClient, "buttonTriggerCallback", self, self.onButtonTrigger)
         self.ListenForEvent(Namespace, SystemNameClient, "applyObservableUpdate", self, self.applyObservableUpdate)
         self.ListenForEvent(Namespace, SystemNameClient, "setDefaultStyle", self, self.setDefaultStyle)

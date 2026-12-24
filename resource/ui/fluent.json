@@ -15,8 +15,7 @@
         "controls": [
             {
                 "default": {
-                    "type": "input_panel",
-                    "is_swallow": true,
+                    "type": "panel",
                     "visible": true,
                     "controls": [
                         {
@@ -66,8 +65,7 @@
             },
             {
                 "hover": {
-                    "type": "input_panel",
-                    "is_swallow": true,
+                    "type": "panel",
                     "visible": false,
                     "controls": [
                         {
@@ -117,8 +115,7 @@
             },
             {
                 "pressed": {
-                    "type": "input_panel",
-                    "is_swallow": true,
+                    "type": "panel",
                     "visible": false,
                     "controls": [
                         {
@@ -169,8 +166,7 @@
         ]
     },
     "primary_button": {
-        "type": "input_panel",
-        "is_swallow": true,
+        "type": "panel",
         "size": [
             "100%",
             38
@@ -203,8 +199,7 @@
         "controls": [
             {
                 "default": {
-                    "type": "input_panel",
-                    "is_swallow": true,
+                    "type": "panel",
                     "visible": true,
                     "controls": [
                         {
@@ -297,8 +292,7 @@
             },
             {
                 "hover": {
-                    "type": "input_panel",
-                    "is_swallow": true,
+                    "type": "panel",
                     "visible": false,
                     "controls": [
                         {
@@ -391,8 +385,7 @@
             },
             {
                 "pressed": {
-                    "type": "input_panel",
-                    "is_swallow": true,
+                    "type": "panel",
                     "visible": false,
                     "controls": [
                         {
@@ -486,8 +479,7 @@
         ]
     },
     "button": {
-        "type": "input_panel",
-        "is_swallow": true,
+        "type": "panel",
         "size": [
             "100%",
             38
@@ -520,8 +512,7 @@
         "controls": [
             {
                 "default": {
-                    "type": "input_panel",
-                    "is_swallow": true,
+                    "type": "panel",
                     "visible": true,
                     "controls": [
                         {
@@ -614,8 +605,7 @@
             },
             {
                 "hover": {
-                    "type": "input_panel",
-                    "is_swallow": true,
+                    "type": "panel",
                     "visible": false,
                     "controls": [
                         {
@@ -708,8 +698,7 @@
             },
             {
                 "pressed": {
-                    "type": "input_panel",
-                    "is_swallow": true,
+                    "type": "panel",
                     "visible": false,
                     "controls": [
                         {
@@ -803,8 +792,7 @@
         ]
     },
     "outlined_button": {
-        "type": "input_panel",
-        "is_swallow": true,
+        "type": "panel",
         "size": [
             "100%",
             38
@@ -837,8 +825,7 @@
         "controls": [
             {
                 "default": {
-                    "type": "input_panel",
-                    "is_swallow": true,
+                    "type": "panel",
                     "visible": true,
                     "controls": [
                         {
@@ -865,8 +852,7 @@
             },
             {
                 "hover": {
-                    "type": "input_panel",
-                    "is_swallow": true,
+                    "type": "panel",
                     "visible": false,
                     "controls": [
                         {
@@ -916,8 +902,7 @@
             },
             {
                 "pressed": {
-                    "type": "input_panel",
-                    "is_swallow": true,
+                    "type": "panel",
                     "visible": false,
                     "controls": [
                         {
@@ -968,8 +953,7 @@
         ]
     },
     "hyperlink_button": {
-        "type": "input_panel",
-        "is_swallow": true,
+        "type": "panel",
         "size": [
             "100%",
             38
@@ -1002,8 +986,7 @@
         "controls": [
             {
                 "default": {
-                    "type": "input_panel",
-                    "is_swallow": true,
+                    "type": "panel",
                     "visible": true,
                     "controls": [
                         {
@@ -1053,8 +1036,7 @@
             },
             {
                 "hover": {
-                    "type": "input_panel",
-                    "is_swallow": true,
+                    "type": "panel",
                     "visible": false,
                     "controls": [
                         {
@@ -1104,8 +1086,7 @@
             },
             {
                 "pressed": {
-                    "type": "input_panel",
-                    "is_swallow": true,
+                    "type": "panel",
                     "visible": false,
                     "controls": [
                         {
@@ -1156,8 +1137,7 @@
         ]
     },
     "danger_button": {
-        "type": "input_panel",
-        "is_swallow": true,
+        "type": "panel",
         "size": [
             "100%",
             38
@@ -1176,8 +1156,7 @@
         ]
     },
     "label": {
-        "type": "input_panel",
-        "is_swallow": true,
+        "type": "panel",
         "size": [
             "100%",
             "100%c"
@@ -1209,8 +1188,7 @@
         ]
     },
     "divider": {
-        "type": "input_panel",
-        "is_swallow": true,
+        "type": "panel",
         "size": [
             "100%",
             14
@@ -1234,8 +1212,7 @@
         ]
     },
     "switch_unchecked": {
-        "type": "input_panel",
-        "is_swallow": true,
+        "type": "panel",
         "controls": [
             {
                 "track": {
@@ -1311,8 +1288,7 @@
         ]
     },
     "switch_unchecked_hover": {
-        "type": "input_panel",
-        "is_swallow": true,
+        "type": "panel",
         "controls": [
             {
                 "track": {
@@ -1388,8 +1364,7 @@
         ]
     },
     "switch_checked": {
-        "type": "input_panel",
-        "is_swallow": true,
+        "type": "panel",
         "controls": [
             {
                 "track": {
@@ -1441,8 +1416,7 @@
         ]
     },
     "switch_checked_hover": {
-        "type": "input_panel",
-        "is_swallow": true,
+        "type": "panel",
         "controls": [
             {
                 "track": {
@@ -1508,8 +1482,7 @@
         "$unchecked_locked_hover_control": "fui_fluent.switch_unchecked_hover"
     },
     "toggle": {
-        "type": "input_panel",
-        "is_swallow": true,
+        "type": "panel",
         "size": [
             "100%",
             38
@@ -1551,8 +1524,7 @@
         ]
     },
     "field_background": {
-        "type": "input_panel",
-        "is_swallow": true,
+        "type": "panel",
         "layer": -1,
         "controls": [
             {
@@ -1624,8 +1596,7 @@
         ]
     },
     "field_background_hover": {
-        "type": "input_panel",
-        "is_swallow": true,
+        "type": "panel",
         "layer": -1,
         "controls": [
             {
@@ -1733,8 +1704,7 @@
         ]
     },
     "textfield": {
-        "type": "input_panel",
-        "is_swallow": true,
+        "type": "panel",
         "size": [
             "100%",
             56
@@ -1768,11 +1738,29 @@
                 }
             },
             {
-                "textfield@fui_fluent.textfield_native": {
+                "textfield": {
+                    "type": "panel",
+                    "size": [
+                        "100%",
+                        30
+                    ],
+                    "anchor_from": "bottom_middle",
+                    "anchor_to": "bottom_middle",
+                    "controls": [
+                        {
+                            "field_background@fui_fluent.field_background": {}
+                        },
+                        {
+                            "field_focus@fui_fluent.field_background_hover": {
+                                "visible": false
+                            }
+                        }
+                    ],
                     "offset": [
                         0,
                         -6
-                    ]
+                    ],
+                    "layer": 1
                 }
             }
         ]
@@ -1792,8 +1780,7 @@
         "controls": [
             {
                 "default": {
-                    "type": "input_panel",
-                    "is_swallow": true,
+                    "type": "panel",
                     "visible": true,
                     "controls": [
                         {
@@ -1915,8 +1902,7 @@
             },
             {
                 "hover": {
-                    "type": "input_panel",
-                    "is_swallow": true,
+                    "type": "panel",
                     "visible": false,
                     "controls": [
                         {
@@ -2038,8 +2024,7 @@
             },
             {
                 "pressed": {
-                    "type": "input_panel",
-                    "is_swallow": true,
+                    "type": "panel",
                     "visible": false,
                     "controls": [
                         {
@@ -2162,8 +2147,7 @@
         ]
     },
     "dropdown": {
-        "type": "input_panel",
-        "is_swallow": true,
+        "type": "panel",
         "size": [
             "100%",
             56
@@ -2213,8 +2197,7 @@
             },
             {
                 "content_panel": {
-                    "type": "input_panel",
-                    "is_swallow": true,
+                    "type": "panel",
                     "size": [
                         "100%",
                         30
@@ -2294,16 +2277,14 @@
         "controls": [
             {
                 "default": {
-                    "type": "input_panel",
-                    "is_swallow": true,
+                    "type": "panel",
                     "visible": true,
                     "controls": []
                 }
             },
             {
                 "hover": {
-                    "type": "input_panel",
-                    "is_swallow": true,
+                    "type": "panel",
                     "visible": false,
                     "controls": [
                         {
@@ -2334,8 +2315,7 @@
             },
             {
                 "pressed": {
-                    "type": "input_panel",
-                    "is_swallow": true,
+                    "type": "panel",
                     "visible": false,
                     "controls": [
                         {
@@ -2399,8 +2379,7 @@
         ]
     },
     "slider_thumb": {
-        "type": "input_panel",
-        "is_swallow": true,
+        "type": "panel",
         "layer": 3,
         "controls": [
             {
@@ -2578,8 +2557,7 @@
         ]
     },
     "slider": {
-        "type": "input_panel",
-        "is_swallow": true,
+        "type": "panel",
         "size": [
             "100%",
             52
@@ -2668,8 +2646,7 @@
         "controls": [
             {
                 "default": {
-                    "type": "input_panel",
-                    "is_swallow": true,
+                    "type": "panel",
                     "visible": true,
                     "controls": [
                         {
@@ -2694,8 +2671,7 @@
             },
             {
                 "hover": {
-                    "type": "input_panel",
-                    "is_swallow": true,
+                    "type": "panel",
                     "visible": false,
                     "controls": [
                         {
@@ -2743,8 +2719,7 @@
             },
             {
                 "pressed": {
-                    "type": "input_panel",
-                    "is_swallow": true,
+                    "type": "panel",
                     "visible": false,
                     "controls": [
                         {
@@ -2815,8 +2790,6 @@
     },
     "scroll_track@fui.blank": {},
     "scroll@common.scrolling_panel": {
-        "type": "input_panel",
-        "is_swallow": true,
         "$scroll_background_image_control": "fui.blank",
         "$show_background": false,
         "$formui_content|default": "fui_ore_panels.scrolling_content",
@@ -2866,7 +2839,6 @@
     },
     "light_panel": {
         "type": "input_panel",
-        "is_swallow": true,
         "size": [
             "92%y",
             "80%"
@@ -2950,8 +2922,7 @@
             },
             {
                 "header": {
-                    "type": "input_panel",
-                    "is_swallow": true,
+                    "type": "panel",
                     "size": [
                         "100%",
                         32
@@ -3027,8 +2998,7 @@
             },
             {
                 "body": {
-                    "type": "input_panel",
-                    "is_swallow": true,
+                    "type": "panel",
                     "size": [
                         "100%-20px",
                         "100%-44px"
@@ -3122,8 +3092,7 @@
         "controls": [
             {
                 "default": {
-                    "type": "input_panel",
-                    "is_swallow": true,
+                    "type": "panel",
                     "visible": true,
                     "controls": [
                         {
@@ -3173,8 +3142,7 @@
             },
             {
                 "hover": {
-                    "type": "input_panel",
-                    "is_swallow": true,
+                    "type": "panel",
                     "visible": false,
                     "controls": [
                         {
@@ -3224,8 +3192,7 @@
             },
             {
                 "pressed": {
-                    "type": "input_panel",
-                    "is_swallow": true,
+                    "type": "panel",
                     "visible": false,
                     "controls": [
                         {
@@ -3276,8 +3243,7 @@
         ]
     },
     "dark_primary_button": {
-        "type": "input_panel",
-        "is_swallow": true,
+        "type": "panel",
         "size": [
             "100%",
             38
@@ -3310,8 +3276,7 @@
         "controls": [
             {
                 "default": {
-                    "type": "input_panel",
-                    "is_swallow": true,
+                    "type": "panel",
                     "visible": true,
                     "controls": [
                         {
@@ -3404,8 +3369,7 @@
             },
             {
                 "hover": {
-                    "type": "input_panel",
-                    "is_swallow": true,
+                    "type": "panel",
                     "visible": false,
                     "controls": [
                         {
@@ -3498,8 +3462,7 @@
             },
             {
                 "pressed": {
-                    "type": "input_panel",
-                    "is_swallow": true,
+                    "type": "panel",
                     "visible": false,
                     "controls": [
                         {
@@ -3593,8 +3556,7 @@
         ]
     },
     "dark_button": {
-        "type": "input_panel",
-        "is_swallow": true,
+        "type": "panel",
         "size": [
             "100%",
             38
@@ -3627,8 +3589,7 @@
         "controls": [
             {
                 "default": {
-                    "type": "input_panel",
-                    "is_swallow": true,
+                    "type": "panel",
                     "visible": true,
                     "controls": [
                         {
@@ -3721,8 +3682,7 @@
             },
             {
                 "hover": {
-                    "type": "input_panel",
-                    "is_swallow": true,
+                    "type": "panel",
                     "visible": false,
                     "controls": [
                         {
@@ -3815,8 +3775,7 @@
             },
             {
                 "pressed": {
-                    "type": "input_panel",
-                    "is_swallow": true,
+                    "type": "panel",
                     "visible": false,
                     "controls": [
                         {
@@ -3910,8 +3869,7 @@
         ]
     },
     "dark_outlined_button": {
-        "type": "input_panel",
-        "is_swallow": true,
+        "type": "panel",
         "size": [
             "100%",
             38
@@ -3944,8 +3902,7 @@
         "controls": [
             {
                 "default": {
-                    "type": "input_panel",
-                    "is_swallow": true,
+                    "type": "panel",
                     "visible": true,
                     "controls": [
                         {
@@ -3972,8 +3929,7 @@
             },
             {
                 "hover": {
-                    "type": "input_panel",
-                    "is_swallow": true,
+                    "type": "panel",
                     "visible": false,
                     "controls": [
                         {
@@ -4023,8 +3979,7 @@
             },
             {
                 "pressed": {
-                    "type": "input_panel",
-                    "is_swallow": true,
+                    "type": "panel",
                     "visible": false,
                     "controls": [
                         {
@@ -4075,8 +4030,7 @@
         ]
     },
     "dark_hyperlink_button": {
-        "type": "input_panel",
-        "is_swallow": true,
+        "type": "panel",
         "size": [
             "100%",
             38
@@ -4109,8 +4063,7 @@
         "controls": [
             {
                 "default": {
-                    "type": "input_panel",
-                    "is_swallow": true,
+                    "type": "panel",
                     "visible": true,
                     "controls": [
                         {
@@ -4160,8 +4113,7 @@
             },
             {
                 "hover": {
-                    "type": "input_panel",
-                    "is_swallow": true,
+                    "type": "panel",
                     "visible": false,
                     "controls": [
                         {
@@ -4211,8 +4163,7 @@
             },
             {
                 "pressed": {
-                    "type": "input_panel",
-                    "is_swallow": true,
+                    "type": "panel",
                     "visible": false,
                     "controls": [
                         {
@@ -4263,8 +4214,7 @@
         ]
     },
     "dark_danger_button": {
-        "type": "input_panel",
-        "is_swallow": true,
+        "type": "panel",
         "size": [
             "100%",
             38
@@ -4283,8 +4233,7 @@
         ]
     },
     "dark_label": {
-        "type": "input_panel",
-        "is_swallow": true,
+        "type": "panel",
         "size": [
             "100%",
             "100%c"
@@ -4316,8 +4265,7 @@
         ]
     },
     "dark_divider": {
-        "type": "input_panel",
-        "is_swallow": true,
+        "type": "panel",
         "size": [
             "100%",
             14
@@ -4341,8 +4289,7 @@
         ]
     },
     "dark_switch_unchecked": {
-        "type": "input_panel",
-        "is_swallow": true,
+        "type": "panel",
         "controls": [
             {
                 "track": {
@@ -4418,8 +4365,7 @@
         ]
     },
     "dark_switch_unchecked_hover": {
-        "type": "input_panel",
-        "is_swallow": true,
+        "type": "panel",
         "controls": [
             {
                 "track": {
@@ -4495,8 +4441,7 @@
         ]
     },
     "dark_switch_checked": {
-        "type": "input_panel",
-        "is_swallow": true,
+        "type": "panel",
         "controls": [
             {
                 "track": {
@@ -4548,8 +4493,7 @@
         ]
     },
     "dark_switch_checked_hover": {
-        "type": "input_panel",
-        "is_swallow": true,
+        "type": "panel",
         "controls": [
             {
                 "track": {
@@ -4615,8 +4559,7 @@
         "$unchecked_locked_hover_control": "fui_fluent.dark_switch_unchecked_hover"
     },
     "dark_toggle": {
-        "type": "input_panel",
-        "is_swallow": true,
+        "type": "panel",
         "size": [
             "100%",
             38
@@ -4658,8 +4601,7 @@
         ]
     },
     "dark_field_background": {
-        "type": "input_panel",
-        "is_swallow": true,
+        "type": "panel",
         "layer": -1,
         "controls": [
             {
@@ -4731,8 +4673,7 @@
         ]
     },
     "dark_field_background_hover": {
-        "type": "input_panel",
-        "is_swallow": true,
+        "type": "panel",
         "layer": -1,
         "controls": [
             {
@@ -4840,8 +4781,7 @@
         ]
     },
     "dark_textfield": {
-        "type": "input_panel",
-        "is_swallow": true,
+        "type": "panel",
         "size": [
             "100%",
             56
@@ -4875,11 +4815,29 @@
                 }
             },
             {
-                "textfield@fui_fluent.dark_textfield_native": {
+                "textfield": {
+                    "type": "panel",
+                    "size": [
+                        "100%",
+                        30
+                    ],
+                    "anchor_from": "bottom_middle",
+                    "anchor_to": "bottom_middle",
+                    "controls": [
+                        {
+                            "field_background@fui_fluent.dark_field_background": {}
+                        },
+                        {
+                            "field_focus@fui_fluent.dark_field_background_hover": {
+                                "visible": false
+                            }
+                        }
+                    ],
                     "offset": [
                         0,
                         -6
-                    ]
+                    ],
+                    "layer": 1
                 }
             }
         ]
@@ -4899,8 +4857,7 @@
         "controls": [
             {
                 "default": {
-                    "type": "input_panel",
-                    "is_swallow": true,
+                    "type": "panel",
                     "visible": true,
                     "controls": [
                         {
@@ -5022,8 +4979,7 @@
             },
             {
                 "hover": {
-                    "type": "input_panel",
-                    "is_swallow": true,
+                    "type": "panel",
                     "visible": false,
                     "controls": [
                         {
@@ -5145,8 +5101,7 @@
             },
             {
                 "pressed": {
-                    "type": "input_panel",
-                    "is_swallow": true,
+                    "type": "panel",
                     "visible": false,
                     "controls": [
                         {
@@ -5269,8 +5224,7 @@
         ]
     },
     "dark_dropdown": {
-        "type": "input_panel",
-        "is_swallow": true,
+        "type": "panel",
         "size": [
             "100%",
             56
@@ -5320,8 +5274,7 @@
             },
             {
                 "content_panel": {
-                    "type": "input_panel",
-                    "is_swallow": true,
+                    "type": "panel",
                     "size": [
                         "100%",
                         30
@@ -5401,16 +5354,14 @@
         "controls": [
             {
                 "default": {
-                    "type": "input_panel",
-                    "is_swallow": true,
+                    "type": "panel",
                     "visible": true,
                     "controls": []
                 }
             },
             {
                 "hover": {
-                    "type": "input_panel",
-                    "is_swallow": true,
+                    "type": "panel",
                     "visible": false,
                     "controls": [
                         {
@@ -5441,8 +5392,7 @@
             },
             {
                 "pressed": {
-                    "type": "input_panel",
-                    "is_swallow": true,
+                    "type": "panel",
                     "visible": false,
                     "controls": [
                         {
@@ -5506,8 +5456,7 @@
         ]
     },
     "dark_slider_thumb": {
-        "type": "input_panel",
-        "is_swallow": true,
+        "type": "panel",
         "layer": 3,
         "controls": [
             {
@@ -5685,8 +5634,7 @@
         ]
     },
     "dark_slider": {
-        "type": "input_panel",
-        "is_swallow": true,
+        "type": "panel",
         "size": [
             "100%",
             52
@@ -5775,8 +5723,7 @@
         "controls": [
             {
                 "default": {
-                    "type": "input_panel",
-                    "is_swallow": true,
+                    "type": "panel",
                     "visible": true,
                     "controls": [
                         {
@@ -5801,8 +5748,7 @@
             },
             {
                 "hover": {
-                    "type": "input_panel",
-                    "is_swallow": true,
+                    "type": "panel",
                     "visible": false,
                     "controls": [
                         {
@@ -5850,8 +5796,7 @@
             },
             {
                 "pressed": {
-                    "type": "input_panel",
-                    "is_swallow": true,
+                    "type": "panel",
                     "visible": false,
                     "controls": [
                         {
@@ -5922,8 +5867,6 @@
     },
     "dark_scroll_track@fui.blank": {},
     "dark_scroll@common.scrolling_panel": {
-        "type": "input_panel",
-        "is_swallow": true,
         "$scroll_background_image_control": "fui.blank",
         "$show_background": false,
         "$formui_content|default": "fui_ore_panels.scrolling_content",
@@ -5973,7 +5916,6 @@
     },
     "dark_panel": {
         "type": "input_panel",
-        "is_swallow": true,
         "size": [
             "92%y",
             "80%"
@@ -6057,8 +5999,7 @@
             },
             {
                 "header": {
-                    "type": "input_panel",
-                    "is_swallow": true,
+                    "type": "panel",
                     "size": [
                         "100%",
                         32
@@ -6134,8 +6075,7 @@
             },
             {
                 "body": {
-                    "type": "input_panel",
-                    "is_swallow": true,
+                    "type": "panel",
                     "size": [
                         "100%-20px",
                         "100%-44px"

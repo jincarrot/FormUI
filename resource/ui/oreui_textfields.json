@@ -1,8 +1,7 @@
 {
     "namespace": "fui_ore_textfields",
     "textfield": {
-        "type": "input_panel",
-        "is_swallow": true,
+        "type": "panel",
         "anchor_from": "top_left",
         "anchor_to": "top_left",
         "size": [
@@ -11,15 +10,55 @@
         ],
         "controls": [
             {
-                "textfield@textfield_control": {
+                "textfield": {
+                    "type": "panel",
+                    "size": [
+                        "100%",
+                        "100%+-15px"
+                    ],
+                    "anchor_from": "bottom_middle",
+                    "anchor_to": "bottom_middle",
+                    "controls": [
+                        {
+                            "field_background@fui_ore_textfields.textfield_bg": {}
+                        },
+                        {
+                            "field_focus": {
+                                "type": "panel",
+                                "visible": false,
+                                "controls": [
+                                    {
+                                        "background@fui_ore_textfields.textfield_bg": {}
+                                    },
+                                    {
+                                        "underline@fui.w": {
+                                            "anchor_from": "bottom_middle",
+                                            "anchor_to": "bottom_middle",
+                                            "size": [
+                                                "100%-2px",
+                                                1
+                                            ],
+                                            "offset": [
+                                                0,
+                                                -1
+                                            ],
+                                            "color": [
+                                                0.42,
+                                                0.78,
+                                                0.31
+                                            ],
+                                            "layer": 2
+                                        }
+                                    }
+                                ]
+                            }
+                        }
+                    ],
                     "offset": [
                         0,
                         -2
                     ],
-                    "size": [
-                        "100%",
-                        "100%+-15px"
-                    ]
+                    "layer": 1
                 }
             },
             {
@@ -43,8 +82,7 @@
         ]
     },
     "textfield_bg": {
-        "type": "input_panel",
-        "is_swallow": true,
+        "type": "panel",
         "layer": -1,
         "controls": [
             {

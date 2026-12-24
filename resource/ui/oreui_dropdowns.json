@@ -1,7 +1,6 @@
 {
     "dropdown": {
-        "type": "input_panel",
-        "is_swallow": true,
+        "type": "panel",
         "anchor_from": "top_left",
         "anchor_to": "top_left",
         "size": [
@@ -38,8 +37,7 @@
             },
             {
                 "content_panel": {
-                    "type": "input_panel",
-                    "is_swallow": true,
+                    "type": "panel",
                     "anchor_from": "top_middle",
                     "anchor_to": "top_middle",
                     "offset": [
@@ -133,8 +131,7 @@
         "controls": [
             {
                 "default": {
-                    "type": "input_panel",
-                    "is_swallow": true,
+                    "type": "panel",
                     "controls": [
                         {
                             "border@fui_ore_base.border": {
@@ -215,8 +212,7 @@
             },
             {
                 "hover": {
-                    "type": "input_panel",
-                    "is_swallow": true,
+                    "type": "panel",
                     "controls": [
                         {
                             "border@fui_ore_base.border": {
@@ -297,8 +293,7 @@
             },
             {
                 "pressed": {
-                    "type": "input_panel",
-                    "is_swallow": true,
+                    "type": "panel",
                     "controls": [
                         {
                             "border@fui_ore_base.border": {
@@ -416,8 +411,7 @@
             },
             {
                 "default": {
-                    "type": "input_panel",
-                    "is_swallow": true,
+                    "type": "panel",
                     "controls": [
                         {
                             "main@fui.w": {
@@ -437,8 +431,7 @@
             },
             {
                 "pressed": {
-                    "type": "input_panel",
-                    "is_swallow": true,
+                    "type": "panel",
                     "visible": false,
                     "controls": [
                         {
@@ -459,8 +452,7 @@
             },
             {
                 "hover": {
-                    "type": "input_panel",
-                    "is_swallow": true,
+                    "type": "panel",
                     "visible": false,
                     "controls": [
                         {

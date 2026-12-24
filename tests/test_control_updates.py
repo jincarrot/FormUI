@@ -4,11 +4,14 @@ import sys
 import types
 import unittest
 import test_grid_layout as fixture
+from custom_ui_fixture import Label
 
 
-class NativeInput:
+class NativeInput(Label):
     def __init__(self, path):
+        super().__init__()
         self.path = path
+        self.dirty = self.focused = False
         self.value = 0
         self.text = ''
         self.toggle = False
@@ -72,6 +75,7 @@ class ControlUpdateTests(unittest.TestCase):
         path = '/panel/fm%s/content/c0/slider' % form_id
         native = NativeInput(path)
         root = self.controls[0]
+        self.ui.nodes[path.rsplit('/', 1)[0]] = root
         root.children.update({'/slider': native, '/field': native,
                               '/value': native, '/label': native})
         root.asSwitchToggle = lambda: native

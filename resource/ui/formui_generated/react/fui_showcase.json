@@ -1,0 +1,730 @@
+{
+  "namespace": "fui_showcase",
+  "content@fui.embedded_root": {
+    "controls": [
+      {
+        "react_data": {
+          "type": "label",
+          "localize": false,
+          "visible": false,
+          "size": [
+            1,
+            1
+          ],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            -100000,
+            -100000
+          ],
+          "text": "FUIRP1|{\"css\":\"\\n.page {\\n    height: 100%;\\n    background: rgba(4, 9, 22, .49);\\n    color: #f4f5ff;\\n    font-size: 10px;\\n}\\n.window {\\n    position: absolute;\\n    left: 50%;\\n    top: 50%;\\n    width: 436px;\\n    height: 226px;\\n    transform: translate(-50%, -50%);\\n    background: rgba(15, 21, 38, .95);\\n    border: 1px solid #394256;\\n    border-radius: 13px;\\n    box-sizing: border-box;\\n    backdrop-filter: blur(5px);\\n    transition: backdrop-filter .22s ease-out;\\n}\\n.page.glass { background: rgba(4, 9, 22, .12); }\\n.glass .window { background: rgba(8, 14, 32, .35); border-color: #c3e0ff77; transition: none; }\\n.page.clear, .clear .window { background: transparent; }\\n.toolbar { background: rgba(10, 17, 34, .77); border-radius: 9px; }\\n.slider { position: absolute; left: 0; top: 101px; width: 153px; height: 24px; }\\n@media (min-width: 580px) and (min-height: 310px) {\\n    .window { transform: translate(-50%, -50%) scale(1.20); }\\n}\\n@media (min-width: 740px) and (min-height: 400px) {\\n    .window { transform: translate(-50%, -50%) scale(1.5); }\\n}\\n@media (max-width: 455px), (max-height: 242px) {\\n    .window { transform: translate(-50%, -50%) scale(.82); }\\n}\\n@media (max-width: 370px), (max-height: 194px) {\\n    .window { transform: translate(-50%, -50%) scale(.66); }\\n}\\nbutton {\\n    display: flex;\\n    align-items: center;\\n    justify-content: center;\\n    color: #b8c4d9;\\n    background: transparent;\\n    padding: 0;\\n    height: 23px;\\n    border-radius: 5px;\\n    transition: background-color 180ms, color 180ms, transform 140ms ease-out;\\n}\\nbutton:hover { color: white; background-color: #29354e; }\\nbutton:active { transform: scale(.94); }\\nbutton.selected { color: #f7fbff; background-color: #33405b; }\\nbutton.primary { background-color: #8aefd4; color: #0c3130; font-weight: bold; }\\nbutton.primary:hover { background-color: #b1ffe8; color: #102a32; }\\nbutton.normal { background-color: #263249; color: #dde6f8; }\\nbutton.normal:hover { background-color: #394867; }\\n.header { position: absolute; top: 8px; left: 12px; width: 412px; height: 26px; }\\n.brand { position: absolute; top: 4px; left: 26px; font-size: 14px; font-weight: bold; }\\n.tabs { position: absolute; left: 100px; display: flex; gap: 3px; }\\n.tabs button { width: 32px; font-size: 10px; }\\n.tabs .selected { color: #92f2da; background: #1a383f; }\\n.close { position: absolute; right: 0; width: 23px; }\\n.stage {\\n    position: absolute; left: 12px; top: 42px;\\n    width: 239px; height: 171px;\\n    background: linear-gradient(180deg, #182949, #111a32);\\n    border-radius: 9px;\\n}\\n.side { position: absolute; left: 267px; top: 44px; width: 153px; height: 167px; }\\n.title { font-weight: bold; font-size: 16px; }\\n.muted { color: #94a6c1; font-size: 9px; }\\n.caption { font-size: 8px; letter-spacing: 1px; font-weight: bold; color: #afc6e5; }\\n.typePreview { transition: transform .25s ease-out; }\\n.controls { display: flex; gap: 4px; align-items: center; }\\n.options { background: #0a1020; padding: 2px; border-radius: 6px; width: 149px; }\\n.options button { width: 47px; height: 21px; font-size: 9px; }\\n.actions { position: absolute; bottom: 0; width: 153px; gap: 6px; }\\n.actions button { height: 26px; }\\n.actions .primary { width: 94px; }\\n.actions .normal { width: 53px; }\\n.enter { animation: appear .36s cubic-bezier(.18,.78,.32,1) both; }\\n@keyframes appear {\\n    from { transform: translateY(6px); opacity: .1; }\\n    to { transform: translateY(0px); opacity: 1; }\\n}\\n@keyframes orbit {\\n    from { transform: rotate(0deg); }\\n    to { transform: rotate(360deg); }\\n}\\n@keyframes glow {\\n    from { transform: scale(.94); opacity: .55; }\\n    to { transform: scale(1.1); opacity: 1; }\\n}\\n@keyframes rise {\\n    from { transform: translateY(5px); opacity: .15; }\\n    to { transform: translateY(0px); opacity: 1; }\\n}\\n.motion { animation: orbit 10s linear infinite; }\\n.halo { animation: glow 2.4s ease-in-out infinite alternate; }\\n.paused .motion { animation-play-state: paused; }\\n@keyframes beat {\\n    0% { transform: scaleY(.23); }\\n    24% { transform: scaleY(.83); }\\n    51% { transform: scaleY(.46); }\\n    72% { transform: scaleY(1); }\\n    100% { transform: scaleY(.23); }\\n}\\n.bar { animation: beat 1s ease-in-out infinite; transform-origin: 50% 100%; }\\n.reflection { transform-origin: 50% 0%; }\\n.paused .bar { animation-play-state: paused; }\\n.station { position: absolute; width: 26px; height: 26px; border-radius: 50%; }\\n.station:hover { background: #88e8ff33; transform: scale(1.18); }\\n.ship { transition: transform .65s cubic-bezier(.21,.72,.28,1); pointer-events: none; }\\n#counter {\\n    width: 112px; height: 34px; background: #f4f6ff; color: #152544;\\n    font-size: 14px; font-weight: bold; border-radius: 0;\\n    transform: rotate(var(--tilt));\\n    transition: transform .3s cubic-bezier(.2,.9,.3,1.4), background-color .2s;\\n}\\n#counter:hover { background: #b1ffe8; }\\n#counter:active { transform: rotate(var(--tilt)) scale(.88); }\\n.track { background: #2a364d; height: 6px; width: 153px; overflow: hidden; }\\n.fill { background: #8aefd4; height: 6px; transition: width .5s ease-out; }\\n.tiles {\\n    position: absolute; left: 12px; top: 42px; width: 239px; height: 171px;\\n    display: grid; grid-template-columns: repeat(3, 1fr);\\n    grid-template-rows: repeat(2, 1fr); gap: 6px;\\n}\\n.tiles.wide { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(3, 1fr); }\\n.tile { background: #1d2a43; border-radius: 7px; animation: rise .38s ease-out both; }\\n.tile:hover { background: #273957; }\\n.tile.selected { background: #263e52; border: 1px solid #8aefd4; box-sizing: border-box; }\\n\",\"namespace\":\"fui_showcase\",\"options\":{\"assets\":{},\"stylesheets\":{}},\"slots\":[\"image\",\"run\",\"run\",\"image\",\"image\",\"image\",\"run\",\"run\",\"button\",\"run\",\"run\",\"button\",\"run\",\"run\",\"button\",\"run\",\"run\",\"button\",\"run\",\"run\",\"button\",\"run\",\"run\",\"button\",\"run\",\"run\",\"button\",\"run\",\"run\",\"button\",\"run\",\"run\",\"button\",\"image\",\"image\",\"run\",\"run\",\"run\",\"run\",\"run\",\"run\",\"run\",\"run\",\"run\",\"button\",\"run\",\"run\",\"button\",\"run\",\"run\",\"button\",\"run\",\"run\",\"run\",\"button\",\"run\",\"run\",\"button\",\"run\",\"run\",\"button\",\"run\",\"run\",\"run\",\"button\",\"run\",\"run\",\"run\",\"run\",\"run\",\"button\",\"run\",\"run\",\"button\",\"run\",\"image\",\"image\",\"image\",\"image\",\"image\",\"image\",\"image\",\"image\",\"image\",\"image\",\"image\",\"image\",\"run\",\"run\",\"run\",\"run\",\"run\",\"run\",\"run\",\"run\",\"run\",[\"image\"],\"image\",\"image\",\"image\",\"image\",\"image\",\"image\",\"image\",\"image\",\"image\",\"image\",\"image\",\"image\",\"image\",\"image\",\"image\",\"image\",\"image\",\"image\",\"image\",\"image\",\"image\",\"image\",\"image\",\"image\",\"image\",\"image\",\"image\",\"image\",\"image\",\"image\",\"image\",\"image\",\"image\",\"image\",\"image\",\"item\"]}"
+        }
+      },
+      {
+        "react@fui.embedded_root": {
+          "controls": [
+            {
+              "p0@fui_react.image": {
+                "visible": false
+              }
+            },
+            {
+              "p1@fui_react.run": {
+                "visible": false
+              }
+            },
+            {
+              "p2@fui_react.run": {
+                "visible": false
+              }
+            },
+            {
+              "p3@fui_react.image": {
+                "visible": false
+              }
+            },
+            {
+              "p4@fui_react.image": {
+                "visible": false
+              }
+            },
+            {
+              "p5@fui_react.image": {
+                "visible": false
+              }
+            },
+            {
+              "p6@fui_react.run": {
+                "visible": false
+              }
+            },
+            {
+              "p7@fui_react.run": {
+                "visible": false
+              }
+            },
+            {
+              "p8@fui_react.button": {
+                "visible": false
+              }
+            },
+            {
+              "p9@fui_react.run": {
+                "visible": false
+              }
+            },
+            {
+              "p10@fui_react.run": {
+                "visible": false
+              }
+            },
+            {
+              "p11@fui_react.button": {
+                "visible": false
+              }
+            },
+            {
+              "p12@fui_react.run": {
+                "visible": false
+              }
+            },
+            {
+              "p13@fui_react.run": {
+                "visible": false
+              }
+            },
+            {
+              "p14@fui_react.button": {
+                "visible": false
+              }
+            },
+            {
+              "p15@fui_react.run": {
+                "visible": false
+              }
+            },
+            {
+              "p16@fui_react.run": {
+                "visible": false
+              }
+            },
+            {
+              "p17@fui_react.button": {
+                "visible": false
+              }
+            },
+            {
+              "p18@fui_react.run": {
+                "visible": false
+              }
+            },
+            {
+              "p19@fui_react.run": {
+                "visible": false
+              }
+            },
+            {
+              "p20@fui_react.button": {
+                "visible": false
+              }
+            },
+            {
+              "p21@fui_react.run": {
+                "visible": false
+              }
+            },
+            {
+              "p22@fui_react.run": {
+                "visible": false
+              }
+            },
+            {
+              "p23@fui_react.button": {
+                "visible": false
+              }
+            },
+            {
+              "p24@fui_react.run": {
+                "visible": false
+              }
+            },
+            {
+              "p25@fui_react.run": {
+                "visible": false
+              }
+            },
+            {
+              "p26@fui_react.button": {
+                "visible": false
+              }
+            },
+            {
+              "p27@fui_react.run": {
+                "visible": false
+              }
+            },
+            {
+              "p28@fui_react.run": {
+                "visible": false
+              }
+            },
+            {
+              "p29@fui_react.button": {
+                "visible": false
+              }
+            },
+            {
+              "p30@fui_react.run": {
+                "visible": false
+              }
+            },
+            {
+              "p31@fui_react.run": {
+                "visible": false
+              }
+            },
+            {
+              "p32@fui_react.button": {
+                "visible": false
+              }
+            },
+            {
+              "p33@fui_react.image": {
+                "visible": false
+              }
+            },
+            {
+              "p34@fui_react.image": {
+                "visible": false
+              }
+            },
+            {
+              "p35@fui_react.run": {
+                "visible": false
+              }
+            },
+            {
+              "p36@fui_react.run": {
+                "visible": false
+              }
+            },
+            {
+              "p37@fui_react.run": {
+                "visible": false
+              }
+            },
+            {
+              "p38@fui_react.run": {
+                "visible": false
+              }
+            },
+            {
+              "p39@fui_react.run": {
+                "visible": false
+              }
+            },
+            {
+              "p40@fui_react.run": {
+                "visible": false
+              }
+            },
+            {
+              "p41@fui_react.run": {
+                "visible": false
+              }
+            },
+            {
+              "p42@fui_react.run": {
+                "visible": false
+              }
+            },
+            {
+              "p43@fui_react.run": {
+                "visible": false
+              }
+            },
+            {
+              "p44@fui_react.button": {
+                "visible": false
+              }
+            },
+            {
+              "p45@fui_react.run": {
+                "visible": false
+              }
+            },
+            {
+              "p46@fui_react.run": {
+                "visible": false
+              }
+            },
+            {
+              "p47@fui_react.button": {
+                "visible": false
+              }
+            },
+            {
+              "p48@fui_react.run": {
+                "visible": false
+              }
+            },
+            {
+              "p49@fui_react.run": {
+                "visible": false
+              }
+            },
+            {
+              "p50@fui_react.button": {
+                "visible": false
+              }
+            },
+            {
+              "p51@fui_react.run": {
+                "visible": false
+              }
+            },
+            {
+              "p52@fui_react.run": {
+                "visible": false
+              }
+            },
+            {
+              "p53@fui_react.run": {
+                "visible": false
+              }
+            },
+            {
+              "p54@fui_react.button": {
+                "visible": false
+              }
+            },
+            {
+              "p55@fui_react.run": {
+                "visible": false
+              }
+            },
+            {
+              "p56@fui_react.run": {
+                "visible": false
+              }
+            },
+            {
+              "p57@fui_react.button": {
+                "visible": false
+              }
+            },
+            {
+              "p58@fui_react.run": {
+                "visible": false
+              }
+            },
+            {
+              "p59@fui_react.run": {
+                "visible": false
+              }
+            },
+            {
+              "p60@fui_react.button": {
+                "visible": false
+              }
+            },
+            {
+              "p61@fui_react.run": {
+                "visible": false
+              }
+            },
+            {
+              "p62@fui_react.run": {
+                "visible": false
+              }
+            },
+            {
+              "p63@fui_react.run": {
+                "visible": false
+              }
+            },
+            {
+              "p64@fui_react.button": {
+                "visible": false
+              }
+            },
+            {
+              "p65@fui_react.run": {
+                "visible": false
+              }
+            },
+            {
+              "p66@fui_react.run": {
+                "visible": false
+              }
+            },
+            {
+              "p67@fui_react.run": {
+                "visible": false
+              }
+            },
+            {
+              "p68@fui_react.run": {
+                "visible": false
+              }
+            },
+            {
+              "p69@fui_react.run": {
+                "visible": false
+              }
+            },
+            {
+              "p70@fui_react.button": {
+                "visible": false
+              }
+            },
+            {
+              "p71@fui_react.run": {
+                "visible": false
+              }
+            },
+            {
+              "group1@fui_react.mount": {
+                "layer": 0,
+                "controls": [
+                  {
+                    "p72@fui_react.run": {
+                      "visible": false
+                    }
+                  },
+                  {
+                    "p73@fui_react.button": {
+                      "visible": false
+                    }
+                  },
+                  {
+                    "p74@fui_react.run": {
+                      "visible": false
+                    }
+                  },
+                  {
+                    "p75@fui_react.image": {
+                      "visible": false
+                    }
+                  },
+                  {
+                    "p76@fui_react.image": {
+                      "visible": false
+                    }
+                  },
+                  {
+                    "p77@fui_react.image": {
+                      "visible": false
+                    }
+                  },
+                  {
+                    "p78@fui_react.image": {
+                      "visible": false
+                    }
+                  },
+                  {
+                    "p79@fui_react.image": {
+                      "visible": false
+                    }
+                  },
+                  {
+                    "p80@fui_react.image": {
+                      "visible": false
+                    }
+                  },
+                  {
+                    "p81@fui_react.image": {
+                      "visible": false
+                    }
+                  },
+                  {
+                    "p82@fui_react.image": {
+                      "visible": false
+                    }
+                  },
+                  {
+                    "p83@fui_react.image": {
+                      "visible": false
+                    }
+                  },
+                  {
+                    "p84@fui_react.image": {
+                      "visible": false
+                    }
+                  },
+                  {
+                    "p85@fui_react.image": {
+                      "visible": false
+                    }
+                  },
+                  {
+                    "p86@fui_react.image": {
+                      "visible": false
+                    }
+                  },
+                  {
+                    "p87@fui_react.run": {
+                      "visible": false
+                    }
+                  },
+                  {
+                    "p88@fui_react.run": {
+                      "visible": false
+                    }
+                  },
+                  {
+                    "p89@fui_react.run": {
+                      "visible": false
+                    }
+                  },
+                  {
+                    "p90@fui_react.run": {
+                      "visible": false
+                    }
+                  },
+                  {
+                    "p91@fui_react.run": {
+                      "visible": false
+                    }
+                  },
+                  {
+                    "p92@fui_react.run": {
+                      "visible": false
+                    }
+                  },
+                  {
+                    "p93@fui_react.run": {
+                      "visible": false
+                    }
+                  },
+                  {
+                    "p94@fui_react.run": {
+                      "visible": false
+                    }
+                  },
+                  {
+                    "p95@fui_react.run": {
+                      "visible": false
+                    }
+                  },
+                  {
+                    "p96@fui_react.clip": {
+                      "visible": false,
+                      "controls": [
+                        {
+                          "p0@fui_react.image": {
+                            "visible": false
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "p97@fui_react.image": {
+                      "visible": false
+                    }
+                  },
+                  {
+                    "p98@fui_react.image": {
+                      "visible": false
+                    }
+                  },
+                  {
+                    "p99@fui_react.image": {
+                      "visible": false
+                    }
+                  },
+                  {
+                    "p100@fui_react.image": {
+                      "visible": false
+                    }
+                  },
+                  {
+                    "p101@fui_react.image": {
+                      "visible": false
+                    }
+                  },
+                  {
+                    "p102@fui_react.image": {
+                      "visible": false
+                    }
+                  },
+                  {
+                    "p103@fui_react.image": {
+                      "visible": false
+                    }
+                  },
+                  {
+                    "p104@fui_react.image": {
+                      "visible": false
+                    }
+                  },
+                  {
+                    "p105@fui_react.image": {
+                      "visible": false
+                    }
+                  },
+                  {
+                    "p106@fui_react.image": {
+                      "visible": false
+                    }
+                  },
+                  {
+                    "p107@fui_react.image": {
+                      "visible": false
+                    }
+                  },
+                  {
+                    "p108@fui_react.image": {
+                      "visible": false
+                    }
+                  },
+                  {
+                    "p109@fui_react.image": {
+                      "visible": false
+                    }
+                  },
+                  {
+                    "p110@fui_react.image": {
+                      "visible": false
+                    }
+                  },
+                  {
+                    "p111@fui_react.image": {
+                      "visible": false
+                    }
+                  },
+                  {
+                    "p112@fui_react.image": {
+                      "visible": false
+                    }
+                  },
+                  {
+                    "p113@fui_react.image": {
+                      "visible": false
+                    }
+                  },
+                  {
+                    "p114@fui_react.image": {
+                      "visible": false
+                    }
+                  },
+                  {
+                    "p115@fui_react.image": {
+                      "visible": false
+                    }
+                  },
+                  {
+                    "p116@fui_react.image": {
+                      "visible": false
+                    }
+                  },
+                  {
+                    "p117@fui_react.image": {
+                      "visible": false
+                    }
+                  },
+                  {
+                    "p118@fui_react.image": {
+                      "visible": false
+                    }
+                  },
+                  {
+                    "p119@fui_react.image": {
+                      "visible": false
+                    }
+                  },
+                  {
+                    "p120@fui_react.image": {
+                      "visible": false
+                    }
+                  },
+                  {
+                    "p121@fui_react.image": {
+                      "visible": false
+                    }
+                  },
+                  {
+                    "p122@fui_react.image": {
+                      "visible": false
+                    }
+                  },
+                  {
+                    "p123@fui_react.image": {
+                      "visible": false
+                    }
+                  },
+                  {
+                    "p124@fui_react.image": {
+                      "visible": false
+                    }
+                  },
+                  {
+                    "p125@fui_react.image": {
+                      "visible": false
+                    }
+                  },
+                  {
+                    "p126@fui_react.image": {
+                      "visible": false
+                    }
+                  },
+                  {
+                    "p127@fui_react.image": {
+                      "visible": false
+                    }
+                  },
+                  {
+                    "p128@fui_react.image": {
+                      "visible": false
+                    }
+                  },
+                  {
+                    "p129@fui_react.image": {
+                      "visible": false
+                    }
+                  },
+                  {
+                    "p130@fui_react.image": {
+                      "visible": false
+                    }
+                  },
+                  {
+                    "p131@fui_react.image": {
+                      "visible": false
+                    }
+                  },
+                  {
+                    "p132@fui_react.item": {
+                      "visible": false
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "screen": {
+    "type": "screen",
+    "controls": [
+      {
+        "panel@fui_showcase.content": {}
+      }
+    ]
+  },
+  "hud": {
+    "type": "panel",
+    "size": [
+      "100%",
+      "100%"
+    ],
+    "controls": [
+      {
+        "panel@fui_showcase.content": {}
+      }
+    ]
+  }
+}

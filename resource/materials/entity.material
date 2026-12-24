@@ -1,0 +1,48 @@
+{
+    "materials": {
+        "version": "1.0.0",
+        "fui_react_label": {
+            "vertexShader": "shaders/glsl/fui_react_label.vertex",
+            "fragmentShader": "shaders/glsl/fui_react_label.fragment",
+            "states": [
+                "Blending",
+                "DisableCulling",
+                "DisableDepthTest",
+                "DisableDepthWrite"
+            ],
+            "blendSrc": "SourceAlpha",
+            "blendDst": "OneMinusSrcAlpha",
+            "vertexFields": [
+                { "field": "Position" },
+                { "field": "Normal" },
+                { "field": "UV0" }
+            ],
+            "variants": [
+                {
+                    "skinning": {
+                        "+defines": ["USE_SKINNING"],
+                        "vertexFields": [
+                            { "field": "Position" },
+                            { "field": "BoneId0" },
+                            { "field": "Normal" },
+                            { "field": "UV0" }
+                        ]
+                    }
+                }
+            ],
+            "samplerStates": [
+                { "samplerIndex": 0, "textureWrap": "Clamp", "textureFilter": "Bilinear" },
+                { "samplerIndex": 1, "textureWrap": "Clamp", "textureFilter": "Bilinear" },
+                { "samplerIndex": 2, "textureWrap": "Clamp", "textureFilter": "Bilinear" }
+            ],
+            "msaaSupport": "Both"
+        },
+        "fui_showcase_aurora:fui_react_label": {
+            "samplerStates": [
+                { "samplerIndex": 0, "textureWrap": "Clamp", "textureFilter": "Bilinear" }
+            ],
+            "vertexShader": "shaders/glsl/fui_showcase_aurora.vertex",
+            "fragmentShader": "shaders/glsl/fui_showcase_aurora.fragment"
+        }
+    }
+}

@@ -8,8 +8,7 @@
             },
             {
                 "btns": {
-                    "type": "input_panel",
-                    "is_swallow": true,
+                    "type": "panel",
                     "anchor_from": "top_left",
                     "anchor_to": "top_left",
                     "offset": [
@@ -100,8 +99,7 @@
             },
             {
                 "controls2": {
-                    "type": "input_panel",
-                    "is_swallow": true,
+                    "type": "panel",
                     "offset": [
                         0.0,
                         30.0

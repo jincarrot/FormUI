@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 from typing import Any, Iterable
+from ...core.client.UIStructure import UIStructure
 from ...core.general.interfaces.controls import ControlKind, ControlStyle, GroupStyle, ListViewStyle
 from ...core.general.interfaces.form import FormStyle
 from ...core.general.interfaces.grid import GridTracks, GridLayout
@@ -21,3 +22,5 @@ class Screen:
     def getDefaultStyle(controlType: ControlKind) -> dict[str, Any]: ...
     @staticmethod
     def closeAllForms(target: str | Iterable[str] | None = None) -> None: ...
+    @staticmethod
+    def getUIStructure() -> UIStructure | None: ...

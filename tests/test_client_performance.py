@@ -58,9 +58,9 @@ class ClientPerformanceTests(unittest.TestCase):
         with patch.object(native, 'GetFullSize', wraps=native.GetFullSize) as size, \
                 patch.object(native, 'GetFullPosition', wraps=native.GetFullPosition) as position:
             self.ui._relayoutForm(fid)
-        # One origin read per axis is required by the geometry setter; no default reads.
-        self.assertEqual(size.call_count, 2)
-        self.assertEqual(position.call_count, 2)
+        # Only live windows read the transition origin. Children reuse both defaults.
+        size.assert_not_called()
+        position.assert_not_called()
 
     def test_loading_indicator_only_changes_visibility_when_state_changes(self):
         node = GeometryControl()

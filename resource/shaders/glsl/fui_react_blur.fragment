@@ -1,0 +1,43 @@
+// __multiversion__
+precision highp float;
+#include "fragmentVersionCentroidUV.h"
+#include "util.h"
+
+LAYOUT_BINDING(0) uniform sampler2D TEXTURE_0;
+// Two rows of the inverse transform from texture UV to local UI coordinates.
+// The fourth vector is reserved for the engine.
+uniform vec4 EXTRA_VECTOR1;
+uniform vec4 EXTRA_VECTOR2;
+uniform vec4 EXTRA_VECTOR3;
+
+vec3 samplePair(vec2 offset)
+{
+    return texture(TEXTURE_0, uv + offset).rgb + texture(TEXTURE_0, uv - offset).rgb;
+}
+
+void main()
+{
+    vec4 scene = texture(TEXTURE_0, uv);
+    vec3 p = vec3(uv, 1.0);
+    vec2 pos = vec2(dot(EXTRA_VECTOR1.xyz, p), dot(EXTRA_VECTOR2.xyz, p));
+    vec2 halfSize = EXTRA_VECTOR3.xy * 0.5;
+    float radius = EXTRA_VECTOR3.z;
+    vec2 q = abs(pos - halfSize) - halfSize + vec2(radius);
+    float distanceToEdge = length(max(q, vec2(0.0))) + min(max(q.x, q.y), 0.0) - radius;
+    if (distanceToEdge >= 0.5) {
+        gl_FragColor = scene;
+        return;
+    }
+    vec2 stepUV = vec2(EXTRA_VECTOR1.w, EXTRA_VECTOR2.w);
+    vec3 sum = scene.rgb * 4.0;
+    sum += samplePair(stepUV * vec2(0.4, 0.0)) * 2.0;
+    sum += samplePair(stepUV * vec2(0.0, 0.4)) * 2.0;
+    sum += samplePair(stepUV * vec2(0.35, 0.35)) * 2.0;
+    sum += samplePair(stepUV * vec2(-0.35, 0.35)) * 2.0;
+    sum += samplePair(stepUV * vec2(0.92388, 0.38268));
+    sum += samplePair(stepUV * vec2(-0.38268, 0.92388));
+    sum += samplePair(stepUV * vec2(-0.92388, 0.38268));
+    sum += samplePair(stepUV * vec2(0.38268, 0.92388));
+    float coverage = clamp(0.5 - distanceToEdge, 0.0, 1.0) * EXTRA_VECTOR3.w;
+    gl_FragColor = vec4(mix(scene.rgb, sum / 28.0, coverage), scene.a);
+}

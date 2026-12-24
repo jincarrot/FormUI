@@ -72,3 +72,15 @@ class Screen(object):
         result = copyContainers(defaultStyle) if defaultStyle is not None else {}
         result.update(copyContainers(style))
         return result
+
+    def getUIStructure(self):
+        """
+        获取UI结构。
+
+        仅客户端可用。
+        """
+        if isServer():
+            return None
+        else:
+            from ..utils.environment import getClientSystem
+            return getClientSystem().getUIStructure()

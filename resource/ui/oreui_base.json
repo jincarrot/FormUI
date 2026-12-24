@@ -1,7 +1,6 @@
 {
     "base": {
-        "type": "input_panel",
-        "is_swallow": true,
+        "type": "panel",
         "$bg_color": [
             0.82,
             0.82,
@@ -100,8 +99,7 @@
         ]
     },
     "base_thin": {
-        "type": "input_panel",
-        "is_swallow": true,
+        "type": "panel",
         "$bg_color": [
             0.82,
             0.82,
@@ -211,8 +209,7 @@
         ]
     },
     "box": {
-        "type": "input_panel",
-        "is_swallow": true,
+        "type": "panel",
         "$bg_color": [
             0.82,
             0.82,
@@ -264,8 +261,7 @@
         ]
     },
     "box_thin": {
-        "type": "input_panel",
-        "is_swallow": true,
+        "type": "panel",
         "$bg_color": [
             0.82,
             0.82,
@@ -330,8 +326,7 @@
         ]
     },
     "divider_in": {
-        "type": "input_panel",
-        "is_swallow": true,
+        "type": "panel",
         "anchor_from": "top_left",
         "anchor_to": "top_left",
         "size": [
@@ -366,8 +361,7 @@
         ]
     },
     "divider_out": {
-        "type": "input_panel",
-        "is_swallow": true,
+        "type": "panel",
         "anchor_from": "top_left",
         "anchor_to": "top_left",
         "size": [
@@ -389,8 +383,7 @@
         ]
     },
     "label": {
-        "type": "input_panel",
-        "is_swallow": true,
+        "type": "panel",
         "anchor_from": "top_left",
         "anchor_to": "top_left",
         "size": [

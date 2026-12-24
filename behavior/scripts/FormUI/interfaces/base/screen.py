@@ -45,3 +45,9 @@ class Screen:
     def closeAllForms(target=None):
         from ...core.utils.environment import getSystem
         getSystem().screen.closeAllForms(target)
+
+    @staticmethod
+    def getUIStructure():
+        """获取客户端当前顶层界面的 UI 结构。"""
+        from ...core.utils.environment import getSystem
+        return getSystem().screen.getUIStructure()

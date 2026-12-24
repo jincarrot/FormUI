@@ -65,12 +65,12 @@ def rowTemplateKey(windowKey, rowPath, count):
 
 
 def _panel(controls):
-    return {'type': 'input_panel', 'is_swallow': True, 'anchor_from': 'top_left', 'anchor_to': 'top_left',
+    return {'type': 'panel', 'anchor_from': 'top_left', 'anchor_to': 'top_left',
             'size': ['100%', '100%'], 'controls': controls}
 
 
 def _marker(name):
-    return {name: {'type': 'input_panel', 'is_swallow': True, 'size': [0, 0], 'visible': False}}
+    return {name: {'type': 'panel', 'size': [0, 0], 'visible': False}}
 
 
 def exportTemplate(name, structure, controls):

@@ -1,0 +1,53 @@
+{
+  "namespace": "fui_profile",
+  "content": {
+    "type": "panel",
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "size": [
+      "100%",
+      "100%"
+    ],
+    "controls": [
+      {
+        "react_data": {
+          "type": "label",
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            -100000,
+            -100000
+          ],
+          "size": [
+            1,
+            1
+          ],
+          "visible": false,
+          "localize": false,
+          "text": "FUIR1|{\"version\":1,\"entry\":\"App\",\"components\":{\"App\":{\"param\":\"\",\"props\":{\"title\":[\"title\",\"\\u63a2\\u9669\\u624b\\u518c\"]},\"init\":[[\"state\",\"name\",\"setName\",\"\"],[\"state\",\"count\",\"setCount\",12]],\"body\":[\"node\",\"section\",{\"className\":\"card\"},[[\"node\",\"div\",{\"className\":\"title\"},[[\"read\",\"title\"]]],[\"node\",\"input\",{\"value\":[\"read\",\"name\"],\"maxLength\":16,\"placeholder\":\"\\u8f93\\u5165\\u4f60\\u7684\\u540d\\u5b57\",\"onChange\":[\"handler\",\"e\",[[\"set\",\"setName\",[\"at\",[\"at\",[\"read\",\"e\"],\"target\"],\"value\"]]]]},[]],[\"node\",\"div\",{\"className\":\"summary\"},[[\"node\",\"item\",{\"itemName\":\"minecraft:diamond\",\"count\":[\"read\",\"count\"],\"isEnchanted\":[\"op\",\">=\",[\"read\",\"count\"],16]},[]],[\"node\",\"div\",{},[[\"op\",\"||\",[\"read\",\"name\"],\"\\u65c5\\u884c\\u8005\"],\" \\u00b7 \\u94bb\\u77f3 \",[\"read\",\"count\"],\" \\u679a\"]],[\"node\",\"item\",{\"itemName\":\"minecraft:diamond_pickaxe\",\"isEnchanted\":true,\"durability\":72,\"maxDurability\":100},[]]]],[\"node\",\"div\",{\"className\":\"actions\"},[[\"node\",\"button\",{\"onClick\":[\"handler\",\"\",[[\"update\",\"setCount\",\"n\",[\"op\",\"+\",[\"read\",\"n\"],1]]]]},[\"\\u6536\\u96c6\\u94bb\\u77f3\"]],[\"node\",\"button\",{\"className\":\"quiet\",\"onClick\":[\"handler\",\"\",[[\"set\",\"setCount\",0]]]},[\"\\u6e05\\u96f6\"]],[\"node\",\"button\",{\"className\":\"quiet\",\"onClick\":[\"handler\",\"\",[[\"close\"]]]},[\"\\u5173\\u95ed\"]]]]]]}},\"css\":\".card {\\n    position: absolute;\\n    top: 50\\u0025;\\n    left: 50\\u0025;\\n    transform: translate(-50\\u0025, -50\\u0025);\\n    width: 234px;\\n    padding: 16px;\\n    background: rgba(12, 25, 42, .87);\\n    color: \\u0023edf7ff;\\n    border: 1px solid \\u002363838a;\\n    border-radius: 12px;\\n    backdrop-filter: blur(6px);\\n    font-size: 11px;\\n}\\n.title {\\n    font-size: 17px;\\n    font-weight: bold;\\n    margin-bottom: 12px;\\n}\\ninput {\\n    display: block;\\n    width: 100\\u0025;\\n    height: 30px;\\n    padding: 5px 9px;\\n    background: \\u0023f0f8fa;\\n    color: \\u0023183445;\\n    border: 1px solid \\u002366dfc2;\\n    border-radius: 6px;\\n    font-size: 12px;\\n}\\n.summary {\\n    display: flex;\\n    align-items: center;\\n    justify-content: space-between;\\n    margin: 12px 0;\\n    color: \\u0023b9cddf;\\n}\\n.summary div {\\n    width: 156px;\\n    text-align: center;\\n}\\n.summary item {\\n    width: 32px;\\n    height: 32px;\\n    font-size: 10px;\\n}\\n.actions {\\n    display: flex;\\n    gap: 6px;\\n}\\nbutton {\\n    display: flex;\\n    align-items: center;\\n    justify-content: center;\\n    width: 106px;\\n    height: 26px;\\n    color: \\u00230a3633;\\n    background: \\u002379edce;\\n    border-radius: 6px;\\n    transition: transform .15s ease;\\n}\\nbutton.quiet {\\n    width: 58px;\\n    color: \\u0023eef7ff;\\n    background: \\u002332455b;\\n}\\nbutton:active {\\n    transform: scale(.92);\\n}\"}"
+        }
+      }
+    ]
+  },
+  "screen": {
+    "type": "screen",
+    "is_showing_menu": true,
+    "controls": [
+      {
+        "panel@fui_profile.content": {}
+      }
+    ]
+  },
+  "hud": {
+    "type": "panel",
+    "size": [
+      "100%",
+      "100%"
+    ],
+    "controls": [
+      {
+        "panel@fui_profile.content": {}
+      }
+    ]
+  }
+}

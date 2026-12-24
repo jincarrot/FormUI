@@ -6,6 +6,16 @@
 
 [旧版 MoreUI 迁移、导入与使用方法](docs/moreui-compat.md)
 
+[推荐使用 Python 预编译 React 界面](docs/react-compiled.md) · [JSX 转换与编译 Skill](.agents/skills/formui-react-compile/SKILL.md)
+
+[使用 Python 函数组件、HTML 和 CSS 在客户端渲染界面](docs/react.md) · [动画与交互展示](behavior/scripts/react_showcase/__init__.py)
+
+[React JSX 转 JSON UI](tools/react_ui/README.md) · [单文件 JS 库](tools/react_ui/formui-react.js) · [离线网页工具](tools/react_ui/index.html)
+
+进游戏后在聊天栏发送 `test` 打开展示页。光影页提供极光、星云、水波、落日、飞雪和雷达六种背景，拖动滑块可调整场景模糊程度。[物品页](docs/react.md#物品渲染) 可切换物品、堆叠数量、耐久和附魔效果。
+
+[字体页](docs/react.md#字体和符号) 可切换 MinecraftTen、Pixelify Sans、Silkscreen 和 Noto Sans SC，查看中文、单色符号与标题字体的混排效果。
+
 [接口设计与推荐用法：主题、简洁回调和 Observable 辅助方法](docs/api-design.md)
 
 [自定义主题与 Grid：Screen 全局网格、窗口定位、控件跨格及 Group 局部布局](docs/themes-grid.md)

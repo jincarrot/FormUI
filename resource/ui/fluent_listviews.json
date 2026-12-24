@@ -15,16 +15,14 @@
         "controls": [
             {
                 "default": {
-                    "type": "input_panel",
-                    "is_swallow": true,
+                    "type": "panel",
                     "visible": true,
                     "controls": []
                 }
             },
             {
                 "hover": {
-                    "type": "input_panel",
-                    "is_swallow": true,
+                    "type": "panel",
                     "visible": false,
                     "controls": [
                         {
@@ -55,8 +53,7 @@
             },
             {
                 "pressed": {
-                    "type": "input_panel",
-                    "is_swallow": true,
+                    "type": "panel",
                     "visible": false,
                     "controls": [
                         {
@@ -141,8 +138,7 @@
         ]
     },
     "listview": {
-        "type": "input_panel",
-        "is_swallow": true,
+        "type": "panel",
         "size": [
             "100%",
             160
@@ -256,16 +252,14 @@
         "controls": [
             {
                 "default": {
-                    "type": "input_panel",
-                    "is_swallow": true,
+                    "type": "panel",
                     "visible": true,
                     "controls": []
                 }
             },
             {
                 "hover": {
-                    "type": "input_panel",
-                    "is_swallow": true,
+                    "type": "panel",
                     "visible": false,
                     "controls": [
                         {
@@ -296,8 +290,7 @@
             },
             {
                 "pressed": {
-                    "type": "input_panel",
-                    "is_swallow": true,
+                    "type": "panel",
                     "visible": false,
                     "controls": [
                         {
@@ -382,8 +375,7 @@
         ]
     },
     "dark_listview": {
-        "type": "input_panel",
-        "is_swallow": true,
+        "type": "panel",
         "size": [
             "100%",
             160

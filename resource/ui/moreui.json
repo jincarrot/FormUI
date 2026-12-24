@@ -7,8 +7,7 @@
             },
             {
                 "body": {
-                    "type": "input_panel",
-                    "is_swallow": true,
+                    "type": "panel",
                     "anchor_from": "top_left",
                     "anchor_to": "top_left",
                     "size": ["100%", "100%-24px"],
@@ -18,8 +17,7 @@
             },
             {
                 "header": {
-                    "type": "input_panel",
-                    "is_swallow": true,
+                    "type": "panel",
                     "anchor_from": "top_left",
                     "anchor_to": "top_left",
                     "size": ["100%", 24],

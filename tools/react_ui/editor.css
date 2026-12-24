@@ -1,0 +1,97 @@
+* { box-sizing: border-box }
+:root {
+    --ink: #1b2d35;
+    --accent: #096b59;
+    --line: #d5dddc;
+    --code: 14px/23px 'Cascadia Code', Consolas, 'Microsoft YaHei', monospace;
+    font: 14px/1.5 'Segoe UI', 'Microsoft YaHei', sans-serif;
+    color: var(--ink);
+    background: #f3f6f5;
+}
+body, h1, pre, p { margin: 0 }
+button, input { font: inherit; color: inherit }
+button, a { cursor: pointer }
+button { background: none; border: 0; padding: 0 }
+a { color: inherit; text-decoration: none }
+a:hover, #guide:hover { text-decoration: underline }
+button:disabled { opacity: .4; cursor: default }
+:focus-visible { outline: 2px solid #18b88c; outline-offset: 2px }
+header, nav, .brand, .toolbar, label, .tabs, .foot, footer, .primary {
+    display: flex; align-items: center;
+}
+header { background: white; height: 75px; padding: 0 4%; gap: 20px; border-bottom: 1px solid var(--line) }
+.brand { gap: 9px; font-size: 23px; letter-spacing: -1px; font-weight: 750 }
+.mark { transform: skew(-18deg); display: flex; gap: 3px; margin: 0 5px }
+.mark i { width: 6px; height: 24px; border-radius: 1px; background: var(--accent) }
+.mark i:nth-child(2) { height: 18px; background: #12a583 }
+.mark i:last-child { height: 12px; background: #60cbb2 }
+h1 { font-size: 16px; font-weight: 550 }
+.rule { height: 23px; border-left: 1px solid var(--line) }
+nav { margin-left: auto; gap: 23px; font-size: 13px; color: #556964 }
+.download { font-weight: 600; color: var(--accent) }
+main { width: 92%; max-width: 1760px; margin: auto }
+.toolbar { gap: 14px; padding: 26px 0 19px; flex-wrap: wrap }
+label { gap: 10px; font-size: 13px; font-weight: 500 }
+.hud { gap: 6px; cursor: pointer }
+input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--accent) }
+.name input, .toolbar button {
+    height: 40px; padding: 0 16px; border: 1px solid #cad5d1; background: white; border-radius: 8px;
+}
+.name input { width: 206px; font: var(--code); padding: 0 12px }
+.spacer { flex: 1 }
+.toolbar button:hover:not(:disabled) { border-color: var(--accent) }
+.toolbar .primary { gap: 9px; font-weight: 600; background: var(--accent); border-color: var(--accent); color: white }
+.toolbar .primary:hover:not(:disabled) { background: #045444 }
+svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
+.panes { display: grid; grid-template-columns: 1fr 1fr; gap: 18px }
+.pane {
+    display: grid; grid-template-rows: 51px minmax(0,1fr) 38px; min-width: 0;
+    height: max(495px, calc(100vh - 242px)); border-radius: 13px; overflow: hidden;
+    background: white; border: 1px solid var(--line);
+}
+.source { --line: #36414c; color: #e2edf2; background: #18232e; border-color: #18232e }
+.tabs { border-bottom: 1px solid var(--line); gap: 22px; padding: 0 20px }
+.tabs button { height: 100%; opacity: .64; font-size: 13px; font-weight: 500 }
+.tabs button[aria-pressed=true] { color: var(--accent); opacity: 1; box-shadow: inset 0 -2px currentColor; font-weight: 650 }
+.source button[aria-pressed=true] { color: #77ecc5 }
+.tabs button:hover { opacity: 1 }
+.tabs .action { font-size: 12px }
+.code { display: flex; min-width: 0; position: relative }
+pre, textarea, code { font: var(--code); tab-size: 4 }
+#numbers { width: 51px; padding: 18px 12px 18px 0; text-align: right; color: #798b9e; overflow: hidden; user-select: none }
+textarea, #output { padding: 18px 20px; overflow: auto; white-space: pre; min-width: 0 }
+textarea {
+    border: 0; resize: none; margin: 0; padding-left: 10px; color: inherit; background: transparent;
+    flex: 1; caret-color: #77ecc5; outline: none; color-scheme: dark;
+}
+textarea:focus-visible { outline: none; box-shadow: inset 2px 0 #77ecc560 }
+#output { color: #233f52 }
+.key { color: #234b9d }
+.string { color: #167054 }
+.number { color: #9c4f22 }
+.error #output { color: #b43833; white-space: pre-wrap; overflow-wrap: anywhere }
+.foot { padding: 0 19px; font-size: 12px; justify-content: space-between; border-top: 1px solid var(--line); color: #68787e }
+.source .foot { color: #a3b4c8 }
+#status { color: var(--accent) }
+#status:before { content: ''; display: inline-block; height: 7px; width: 7px; border-radius: 50%; background: currentColor; margin-right: 7px }
+.error #status { color: #b43833 }
+footer { padding: 16px 1px 22px; gap: 12px; justify-content: space-between; font-size: 13px; color: #526465 }
+code { font-size: 13px; color: #273f44; overflow-wrap: anywhere }
+#guide { color: var(--accent); font-weight: 550 }
+.offline { white-space: nowrap; color: #6e817b; font-size: 12px }
+@media (max-width: 850px) {
+    .panes { grid-template-columns: 1fr }
+    .pane { height: 490px }
+    .toolbar { gap: 10px }
+    .toolbar .spacer, .offline, nav a:first-child { display: none }
+}
+@media (max-width: 540px) {
+    header { height: 62px; gap: 12px }
+    .brand { font-size: 20px }
+    .tabs { padding: 0 12px; gap: 12px }
+    .tabs button { font-size: 12px }
+    .name { width: 100% }
+    .name input { flex: 1; min-width: 0 }
+    .toolbar button { padding: 0 10px; font-size: 12px }
+    #numbers { width: 36px; padding-right: 7px }
+}

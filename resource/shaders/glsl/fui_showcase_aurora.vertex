@@ -1,0 +1,26 @@
+// __multiversion__
+precision highp float;
+#include "vertexVersionCentroidUV.h"
+#include "uniformPerFrameConstants.h"
+
+attribute vec2 TEXCOORD_0;
+uniform vec4 EXTRA_ACTOR_UNIFORM1;
+uniform vec4 EXTRA_ACTOR_UNIFORM2;
+uniform vec4 EXTRA_ACTOR_UNIFORM3;
+uniform vec4 EXTRA_ACTOR_UNIFORM4;
+
+varying highp vec4 frame;
+varying highp vec4 first;
+varying highp vec4 second;
+
+void main()
+{
+    float corner = floor(TEXCOORD_0.x * 16.0 + .5);
+    uv = vec2(corner, floor(TEXCOORD_0.y + .5));
+    vec2 pos = EXTRA_ACTOR_UNIFORM1.xy + EXTRA_ACTOR_UNIFORM1.zw * uv.x
+             + EXTRA_ACTOR_UNIFORM2.xy * uv.y;
+    gl_Position = corner < 1.5 ? vec4(pos, 0., 1.) : vec4(2., 2., 0., 1.);
+    frame = vec4(EXTRA_ACTOR_UNIFORM2.zw, TIME * .5983986, 0.);
+    first = EXTRA_ACTOR_UNIFORM3;
+    second = EXTRA_ACTOR_UNIFORM4;
+}

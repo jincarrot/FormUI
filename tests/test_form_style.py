@@ -117,6 +117,7 @@ class FormStyleTests(unittest.TestCase):
 
         load('.general.enums.controlType', 'general/enums/controlType.py')
         load('.utils.ui', 'utils/ui.py')
+        load('.client.UIStructure', 'client/UIStructure.py')
         load('.client.ui.grid', 'client/ui/grid.py')
         load('.client.ui.bindings', 'client/ui/bindings.py')
         self.screen_class = load('.client.ui.screen', 'client/ui/screen.py').Screen

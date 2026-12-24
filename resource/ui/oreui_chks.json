@@ -15,8 +15,7 @@
         ]
     },
     "switch_toggle_checked_default": {
-        "type": "input_panel",
-        "is_swallow": true,
+        "type": "panel",
         "controls": [
             {
                 "border@fui_ore_base.border": {
@@ -102,8 +101,7 @@
         ]
     },
     "switch_toggle_checked_default_thin": {
-        "type": "input_panel",
-        "is_swallow": true,
+        "type": "panel",
         "controls": [
             {
                 "border@fui_ore_base.border": {
@@ -189,8 +187,7 @@
         ]
     },
     "switch_toggle_checked_hover": {
-        "type": "input_panel",
-        "is_swallow": true,
+        "type": "panel",
         "controls": [
             {
                 "border@fui_ore_base.border": {
@@ -281,8 +278,7 @@
         ]
     },
     "switch_toggle_checked_hover_thin": {
-        "type": "input_panel",
-        "is_swallow": true,
+        "type": "panel",
         "controls": [
             {
                 "border@fui_ore_base.border": {
@@ -387,8 +383,7 @@
         ]
     },
     "switch_toggle_unchecked_default": {
-        "type": "input_panel",
-        "is_swallow": true,
+        "type": "panel",
         "controls": [
             {
                 "border@fui_ore_base.border": {
@@ -455,8 +450,7 @@
             },
             {
                 "off": {
-                    "type": "input_panel",
-                    "is_swallow": true,
+                    "type": "panel",
                     "offset": [
                         "25%-1px",
                         0
@@ -544,8 +538,7 @@
         ]
     },
     "switch_toggle_unchecked_default_thin": {
-        "type": "input_panel",
-        "is_swallow": true,
+        "type": "panel",
         "controls": [
             {
                 "border@fui_ore_base.border": {
@@ -612,8 +605,7 @@
             },
             {
                 "off": {
-                    "type": "input_panel",
-                    "is_swallow": true,
+                    "type": "panel",
                     "offset": [
                         "25%-1px",
                         0
@@ -701,8 +693,7 @@
         ]
     },
     "switch_toggle_unchecked_hover": {
-        "type": "input_panel",
-        "is_swallow": true,
+        "type": "panel",
         "controls": [
             {
                 "border@fui_ore_base.border": {
@@ -774,8 +765,7 @@
             },
             {
                 "off": {
-                    "type": "input_panel",
-                    "is_swallow": true,
+                    "type": "panel",
                     "offset": [
                         "25%-1px",
                         0
@@ -863,8 +853,7 @@
         ]
     },
     "switch_toggle_unchecked_hover_thin": {
-        "type": "input_panel",
-        "is_swallow": true,
+        "type": "panel",
         "controls": [
             {
                 "border@fui_ore_base.border": {
@@ -936,8 +925,7 @@
             },
             {
                 "off": {
-                    "type": "input_panel",
-                    "is_swallow": true,
+                    "type": "panel",
                     "offset": [
                         "25%-1px",
                         0
@@ -1025,8 +1013,7 @@
         ]
     },
     "toggle": {
-        "type": "input_panel",
-        "is_swallow": true,
+        "type": "panel",
         "anchor_from": "top_left",
         "anchor_to": "top_left",
         "size": [
@@ -1060,8 +1047,7 @@
         ]
     },
     "toggle_thin": {
-        "type": "input_panel",
-        "is_swallow": true,
+        "type": "panel",
         "anchor_from": "top_left",
         "anchor_to": "top_left",
         "size": [

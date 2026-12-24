@@ -1,10 +1,39 @@
 # -*- coding: utf-8 -*-
+from __future__ import division
 from collections import deque
 from copy import deepcopy
-import operator
 from ..utils.environment import *
 
 ObId = 0 if isServer() else -1
+
+
+def _derive(operation, *operands):
+    values = []
+    sources = {}
+    for index, operand in enumerate(operands):
+        if isinstance(operand, Observable):
+            values.append(operand.getValue())
+            key = id(operand)
+            if key not in sources:
+                sources[key] = (operand, [])
+            sources[key][1].append(index)
+        else:
+            values.append(operand)
+    system = getServerSystem() if isServer() else getClientSystem()
+    result = system.observableManager.create(operation(*values))
+
+    def subscribeSource(source, indices):
+        def onChange(newValue):
+            # 回调期间源对象仍保留旧值，计算时使用回调传入的新值。
+            for index in indices:
+                values[index] = newValue
+            result.setValue(operation(*values))
+        source.subscribe(onChange)
+
+    for source, indices in sources.values():
+        subscribeSource(source, indices)
+    return result
+
 
 class Observable(object):
     """
@@ -12,11 +41,12 @@ class Observable(object):
     bool转换读取当前值；获取运算结果的原始值请使用getValue()。
     """
     
-    def __init__(self, value):
+    def __init__(self, value, _prepare=None):
         global ObId
         self.__callbacks = []
         self.__pendingValues = deque()
         self.__updating = False
+        self.__prepare = _prepare
         self.__id = ObId
         if isServer():
             ObId += 1
@@ -57,6 +87,9 @@ class Observable(object):
             while self.__pendingValues:
                 kind, pending = self.__pendingValues.popleft()
                 new = pending(deepcopy(self.__v1)) if kind == 'update' else pending
+                if self.__prepare is not None:
+                    # 在通知订阅者前，让控件适配层转换并应用新值。
+                    new = self.__prepare(new, self.__v1)
                 if self.__v1 != new:
                     try:
                         for callback in tuple(self.__callbacks):
@@ -121,87 +154,62 @@ class Observable(object):
     __nonzero__ = __bool__
 
     def __derive(self, operation, *operands):
-        operands = (self,) + operands
-        values = []
-        sources = {}
-        for index, operand in enumerate(operands):
-            if isinstance(operand, Observable):
-                values.append(operand.getValue())
-                key = id(operand)
-                if key not in sources:
-                    sources[key] = (operand, [])
-                sources[key][1].append(index)
-            else:
-                values.append(operand)
-        system = getServerSystem() if isServer() else getClientSystem()
-        result = system.observableManager.create(operation(*values))
-
-        def subscribeSource(source, indices):
-            def onChange(newValue):
-                # 回调期间源对象仍保留旧值，计算时使用回调传入的新值。
-                for index in indices:
-                    values[index] = newValue
-                result.setValue(operation(*values))
-            source.subscribe(onChange)
-
-        for source, indices in sources.values():
-            subscribeSource(source, indices)
-        return result
+        return _derive(operation, self, *operands)
 
     def __lt__(self, value):
-        return self.__derive(operator.lt, value)
+        return self.__derive(lambda left, right: left < right, value)
 
     def __le__(self, value):
-        return self.__derive(operator.le, value)
+        return self.__derive(lambda left, right: left <= right, value)
 
     def __gt__(self, value):
-        return self.__derive(operator.gt, value)
+        return self.__derive(lambda left, right: left > right, value)
 
     def __ge__(self, value):
-        return self.__derive(operator.ge, value)
+        return self.__derive(lambda left, right: left >= right, value)
 
     def __eq__(self, value):
-        return self.__derive(operator.eq, value)
+        return self.__derive(lambda left, right: left == right, value)
 
     def __ne__(self, value):
-        return self.__derive(operator.ne, value)
+        return self.__derive(lambda left, right: left != right, value)
 
     # ---------- 算术运算符 ----------
     def __add__(self, value):
-        return self.__derive(operator.add, value)
+        return self.__derive(lambda left, right: left + right, value)
 
     def __radd__(self, value):
         return self.__derive(lambda left, right: right + left, value)
 
     def __sub__(self, value):
-        return self.__derive(operator.sub, value)
+        return self.__derive(lambda left, right: left - right, value)
 
     def __rsub__(self, value):
         return self.__derive(lambda left, right: right - left, value)
 
     def __mul__(self, value):
-        return self.__derive(operator.mul, value)
+        return self.__derive(lambda left, right: left * right, value)
 
     def __rmul__(self, value):
         return self.__derive(lambda left, right: right * left, value)
 
     def __truediv__(self, value):
-        return self.__derive(operator.truediv, value)
+        return self.__derive(lambda left, right: left / right, value)
 
     def __rtruediv__(self, value):
-        return self.__derive(lambda left, right: operator.truediv(right, left), value)
+        return self.__derive(lambda left, right: right / left, value)
 
     __div__ = __truediv__
     __rdiv__ = __rtruediv__
 
     def __floordiv__(self, value):
-        return self.__derive(operator.floordiv, value)
+        return self.__derive(lambda left, right: left // right, value)
 
     def __rfloordiv__(self, value):
         return self.__derive(lambda left, right: right // left, value)
 
     def __mod__(self, value):
-        return self.__derive(operator.mod, value)
+        return self.__derive(lambda left, right: left % right, value)
 
     def __rmod__(self, value):
         return self.__derive(lambda left, right: right % left, value)
@@ -218,31 +226,31 @@ class Observable(object):
 
     # ---------- 位运算符 ----------
     def __and__(self, value):
-        return self.__derive(operator.and_, value)
+        return self.__derive(lambda left, right: left & right, value)
 
     def __rand__(self, value):
         return self.__derive(lambda left, right: right & left, value)
 
     def __or__(self, value):
-        return self.__derive(operator.or_, value)
+        return self.__derive(lambda left, right: left | right, value)
 
     def __ror__(self, value):
         return self.__derive(lambda left, right: right | left, value)
 
     def __xor__(self, value):
-        return self.__derive(operator.xor, value)
+        return self.__derive(lambda left, right: left ^ right, value)
 
     def __rxor__(self, value):
         return self.__derive(lambda left, right: right ^ left, value)
 
     def __lshift__(self, value):
-        return self.__derive(operator.lshift, value)
+        return self.__derive(lambda left, right: left << right, value)
 
     def __rlshift__(self, value):
         return self.__derive(lambda left, right: right << left, value)
 
     def __rshift__(self, value):
-        return self.__derive(operator.rshift, value)
+        return self.__derive(lambda left, right: left >> right, value)
 
     def __rrshift__(self, value):
         return self.__derive(lambda left, right: right >> left, value)

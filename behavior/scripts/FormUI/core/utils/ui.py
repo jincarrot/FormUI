@@ -116,10 +116,13 @@ def _finiteNumber(value, name):
     return number
 
 
-_DIMENSION_TERM = re.compile(r"([+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?)(%[xy]?|px)?")
+_CHILD_FOLLOW_TYPES = ('children', 'maxChildren', 'maxSibling')
+_DIMENSION_TERM = re.compile(
+    r"([+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?)(%(?:[xy]|children|maxChildren|maxSibling)?|px)?"
+)
 
 
-def getSizeDict(info):
+def getSizeDict(info, allowChildFollow=False):
     """Parse pixels and percentages, including signed decimal expressions."""
     if isinstance(info, _NUMBER_TYPES):
         _finiteNumber(info, 'dimension')
@@ -148,6 +151,8 @@ def getSizeDict(info):
         unit = term.group(2) or 'px'
         if unit.startswith('%'):
             axis = unit[1:] or 'parent'
+            if axis in _CHILD_FOLLOW_TYPES and not allowChildFollow:
+                raise ValueError("Invalid dimension: %r" % info)
             if follow is not None and follow != axis:
                 raise ValueError("Dimension percentages must use the same reference axis")
             follow = axis
@@ -160,6 +165,28 @@ def getSizeDict(info):
     _finiteNumber(absolute, 'dimension')
     _finiteNumber(relative, 'dimension')
     return {"absoluteValue": absolute, "relativeValue": relative, "followType": follow or 'parent'}
+
+
+def getSizeString(params):
+    """将原生尺寸或位移参数转换成表达式。"""
+    if not params:
+        return None
+    if params.get('fit'):
+        return '100%'
+    follow = params.get('followType') or 'none'
+    absolute = params.get('absoluteValue', 0)
+    relative = params.get('relativeValue', 0)
+    if follow in ('maxChildren', 'maxSibling'):
+        relative = 1.0
+    if follow == 'none' or not relative:
+        return '%.15gpx' % (absolute or 0)
+    if follow not in ('parent', 'x', 'y') + _CHILD_FOLLOW_TYPES:
+        return None
+    suffix = '' if follow == 'parent' else follow
+    result = '%.15g%%%s' % (relative * 100.0, suffix)
+    if absolute:
+        result += '%+.15gpx' % absolute
+    return result
 
 
 def validateDropdownItems(items):

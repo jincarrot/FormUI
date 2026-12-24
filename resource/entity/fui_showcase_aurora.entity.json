@@ -1,0 +1,12 @@
+{
+    "format_version": "1.10.0",
+    "minecraft:client_entity": {
+        "description": {
+            "identifier": "formui:showcase_aurora",
+            "materials": { "default": "fui_showcase_aurora" },
+            "textures": { "default": "textures/ui/white_bg" },
+            "geometry": { "default": "geometry.fui_react_label" },
+            "render_controllers": ["controller.render.fui_react_label"]
+        }
+    }
+}
