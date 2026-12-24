@@ -13,11 +13,11 @@ description: 将 JSX、TSX 或第三方 React 组件和 CSS 转换为网易 Form
 2. 将组件移植到行为包 Python 模块。保留函数组件的边界、Hook 顺序和列表 key。使用 `React.h('div', props, *children)`、`React.h(Child, props)` 和 `React.Fragment`。字符使用 UTF-8 源码声明和 Unicode 字面量。运行端遵守网易 Python 2.7 和 SDK 白名单，禁止 eval、exec 和运行时加载 JS。游戏系统注册、网络和 SDK 调用留在组件模块导入与首帧纯渲染之外。
 3. 从第三方组件的实际输出还原标签、嵌套、类名、data/aria 属性和受控状态。保留原始 CSS 与变量，不在 FormUI 内添加按库名判断的分支。CSS Modules 的选择器必须和产出的类名对应。遇到 DOM 测量、Portal、CSS-in-JS 或浏览器专有行为，使用当前公开能力重建等价交互，逐项说明无法验证的差异。
 4. JSX 的 `onClick` 函数要传回调。循环回调用默认参数固定当前项。函数式更新写成 `setCount(lambda old: old + 1)`。文本和范围输入优先读 `event.value`，勾选读 `event.checked`，按原需求区分 onInput、onChange。副作用放在 useEffect 中并返回清理函数。业务回调或游戏状态可从 showUI 的 props 注入。
-5. 文字使用普通文本子节点或 span，输入框使用 input 与 textarea，沿用库内字形、光标、选区和输入法代理。不要改成原生 label 或逐字贴图。图片按本地相对路径或已有资源包纹理路径引用。核对 [React 文档](https://modsapi.pages.dev/docs/extra_lib/FormUI/react/) 中的资源、表单与动画约定。
+5. 文字使用普通文本子节点或 span，输入框使用 input 与 textarea，沿用库内字形、光标、选区和输入法代理。不要改成原生 label 或逐字贴图。图片按本地相对路径或已有资源包纹理路径引用。核对 [React 文档](https://modsapi.nekoawa.com/docs/extra_lib/FormUI/react/) 中的资源、表单与动画约定。
 
 ## 编译与接入
 
-[编译用法](references/usage.md) 给出可独立运行的函数、类组件、注册代码、资源打包和对照流程。更多参数见[预编译文档](https://modsapi.pages.dev/docs/extra_lib/FormUI/react-compiled/)。
+[编译用法](references/usage.md) 给出可独立运行的函数、类组件、注册代码、资源打包和对照流程。更多参数见[预编译文档](https://modsapi.nekoawa.com/docs/extra_lib/FormUI/react-compiled/)。
 
 以下为函数组件的最小示例。可选控制器类继承 React.UI，render(self, props) 中仍可用 Hooks。
 

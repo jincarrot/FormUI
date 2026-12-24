@@ -96,4 +96,4 @@ React.showUI('Profile', props={'name': u'小明', 'onSave': saveName})
 2. 用完全相同的元素、属性、CSS、资源映射、视口、时间和操作顺序对照 `React.show(...)` 与 `React.showUI(...)`。比较文本、控件坐标、裁剪、图层、着色器参数、命中、状态和关闭后清理。截图应固定背景、缩放与时间，区分原生像素、压缩截图和离线指令的证据。不要把动态创建数减少当成外观一致的证明。
 3. 若注册后没有画面，先核对运行时包版本、命名空间、controller、资源清单、控件路径以及客户端报错。
 
-更多用法见[编译参数](https://modsapi.pages.dev/docs/extra_lib/FormUI/react-compiled/)与[独立示例工程](https://modsapi.pages.dev/docs/extra_lib/FormUI/examples/)。展示页需要先组装示例工程，加载这对包后在聊天中发送 `test`。
+更多用法见[编译参数](https://modsapi.nekoawa.com/docs/extra_lib/FormUI/react-compiled/)与[独立示例工程](https://modsapi.nekoawa.com/docs/extra_lib/FormUI/examples/)。展示页需要先组装示例工程，加载这对包后在聊天中发送 `test`。

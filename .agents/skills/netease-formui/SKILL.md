@@ -9,17 +9,17 @@ description: 使用本项目 FormUI 库为网易版我的世界 ModSDK 编写客
 
 ## 定位资料
 
-本 skill 随 FormUI 项目保存。正常情况下，项目根目录为本文件所在目录的 `../../..`。优先核对宿主项目实际使用的 FormUI 版本和导入前缀；移动 skill 后，通过 `FormUI/lib.py`、`resource/ui/fui.json` 和现有调用定位库，找不到就询问库的位置。下列源码路径均相对 FormUI 项目根目录。教程和示例独立发布在[文档站](https://modsapi.pages.dev/docs/extra_lib/FormUI/intro/)。
+本 skill 随 FormUI 项目保存。正常情况下，项目根目录为本文件所在目录的 `../../..`。优先核对宿主项目实际使用的 FormUI 版本和导入前缀；移动 skill 后，通过 `FormUI/lib.py`、`resource/ui/fui.json` 和现有调用定位库，找不到就询问库的位置。下列源码路径均相对 FormUI 项目根目录。教程和示例独立发布在[文档站](https://modsapi.nekoawa.com/docs/extra_lib/FormUI/intro/)。
 
 - 普通表单、跨端绑定和风格选择：读取 [表单用法](references/forms.md)。
-- 新版简洁调用、表单主题及 Observable 辅助方法：[表单与状态](https://modsapi.pages.dev/docs/extra_lib/FormUI/api-design/)；动态列表与三种风格：[列表控件](https://modsapi.pages.dev/docs/extra_lib/FormUI/listview/)。
-- 自定义主题注册、全局 Screen 网格、表单/控件定位和 Group 局部网格：[主题与网格](https://modsapi.pages.dev/docs/extra_lib/FormUI/themes-grid/)。
+- 新版简洁调用、表单主题及 Observable 辅助方法：[表单与状态](https://modsapi.nekoawa.com/docs/extra_lib/FormUI/api-design/)；动态列表与三种风格：[列表控件](https://modsapi.nekoawa.com/docs/extra_lib/FormUI/listview/)。
+- 自定义主题注册、全局 Screen 网格、表单/控件定位和 Group 局部网格：[主题与网格](https://modsapi.nekoawa.com/docs/extra_lib/FormUI/themes-grid/)。
 - 注册模板、组合控件、原生操作或动画：读取 [Group 与 Custom](references/composition.md)。
-- 复杂表单的开发时导出和模板绑定见 [表单预编译](https://modsapi.pages.dev/docs/extra_lib/FormUI/compiled-forms/)。使用 `tools/compile_form.py` 生成资源，再通过 `form.bindTemplate('my_forms.settings')` 绑定当前固定控件。
-- 布局参数细节：[布局参数](https://modsapi.pages.dev/docs/extra_lib/FormUI/layout-parameters/)。
+- 复杂表单的开发时导出和模板绑定见 [表单预编译](https://modsapi.nekoawa.com/docs/extra_lib/FormUI/compiled-forms/)。使用 `tools/compile_form.py` 生成资源，再通过 `form.bindTemplate('my_forms.settings')` 绑定当前固定控件。
+- 布局参数细节：[布局参数](https://modsapi.nekoawa.com/docs/extra_lib/FormUI/layout-parameters/)。
 - 完整公开签名：`behavior/scripts/FormUI/lib.pyi`、`core/general/form.pyi`、`core/general/interfaces/{form,controls}.pyi`、`interfaces/base/controls.pyi`（后三项相对库目录）。
-- 风格标识：`behavior/scripts/FormUI/innerStyles.py` 的导出及 `core/general/controls/innerStyles.py`；完整风格说明在 [Flutter](https://modsapi.pages.dev/docs/extra_lib/FormUI/flutter-ui/)、[Fluent](https://modsapi.pages.dev/docs/extra_lib/FormUI/fluent-ui/)。
-- 游戏内接入参考[独立示例工程](https://modsapi.pages.dev/docs/extra_lib/FormUI/examples/)中的 attack_client.py 和 attack_form.py。操作与预期结果见 [攻击事件示例](https://modsapi.pages.dev/docs/extra_lib/FormUI/test-examples/)。
+- 风格标识：`behavior/scripts/FormUI/innerStyles.py` 的导出及 `core/general/controls/innerStyles.py`；完整风格说明在 [Flutter](https://modsapi.nekoawa.com/docs/extra_lib/FormUI/flutter-ui/)、[Fluent](https://modsapi.nekoawa.com/docs/extra_lib/FormUI/fluent-ui/)。
+- 游戏内接入参考[独立示例工程](https://modsapi.nekoawa.com/docs/extra_lib/FormUI/examples/)中的 attack_client.py 和 attack_form.py。操作与预期结果见 [攻击事件示例](https://modsapi.nekoawa.com/docs/extra_lib/FormUI/test-examples/)。
 
 ## 实施顺序
 
@@ -34,7 +34,7 @@ description: 使用本项目 FormUI 库为网易版我的世界 ModSDK 编写客
 
 - `Form.create(title="", style=None, theme=None, grid=None, layout=None, root=None)` 支持内置或 Theme.register 注册的主题。省略 theme 使用 Screen 默认主题。`root='fui:panel'` 使用透明固定面板，也可传入已注册的 `Panel` 或 `ScrollingPanel` 标识。显式 root 优先于 `style['class']`。`Panel(contentPath='/body')` 可指定内容子面板，标题和关闭按钮路径可选。创建时传 `layout={'combineUI': True}` 会让该表单每次显示时嵌入玩家当前的 ScreenNode，默认 `False` 使用独立页面。`show(target=None, onClose=None)` 指定玩家和关闭回调，`close()` 仅移除嵌入的表单。
 - `Theme.register(name, styles, base='oreui', replace=False)` 按控件类型合并静态样式；在创建表单的一端注册，解析后的样式随表单发送。主题不自动生成/注册 JSON UI，也不自动将任意 color 字段应用到原生控件。
-- `Screen.setGrid(columns, rows, gap=0, padding=0)` 给新表单提供屏幕定位及默认内容网格；Form 的 grid 相对屏幕、控件的 grid 相对内容区，row/column 从 0 开始，支持 rowSpan/columnSpan。layout 提供行列时覆盖内容网格，只提供 combineUI 时沿用当前内容布局，layout=False 使用顺排；配置和位置不绑定 Observable。隐藏控件保留格子，显式位置先占位，其他控件填空。完整参数与 Group 行为查 [主题与网格](https://modsapi.pages.dev/docs/extra_lib/FormUI/themes-grid/)。
+- `Screen.setGrid(columns, rows, gap=0, padding=0)` 给新表单提供屏幕定位及默认内容网格；Form 的 grid 相对屏幕、控件的 grid 相对内容区，row/column 从 0 开始，支持 rowSpan/columnSpan。layout 提供行列时覆盖内容网格，只提供 combineUI 时沿用当前内容布局，layout=False 使用顺排；配置和位置不绑定 Observable。隐藏控件保留格子，显式位置先占位，其他控件填空。完整参数与 Group 行为查 [主题与网格](https://modsapi.nekoawa.com/docs/extra_lib/FormUI/themes-grid/)。
 - 控件添加方法返回 Form，可链式调用；`show()` 返回显示结果，`result.onClose(callback)` 和 `close()` 返回 `None`。
 - 按钮第二参数可直接传点击函数，或 onClick/onMoveIn/onMoveOut 字典，回调接收 `playerId`；关闭回调接收带 `playerId`、`closeReason` 的对象；Custom 回调接收原生控件与参数快照。三者不能混用。
 - 注册控件的 `onCreate` 另提供 `args.style`，为当前实例合并默认项、解包 Observable 后的独立样式快照；可读取普通控件 style 的自定义字段，不能靠修改快照更新控件，也不能把它当注册 options。

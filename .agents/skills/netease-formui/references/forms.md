@@ -2,7 +2,7 @@
 
 以下导入以宿主可直接导入 `FormUI` 为前提，代码在系统和客户端 UI 就绪后的业务入口执行。路径及生命周期按宿主调整。
 
-自定义主题通过 `Theme.register(name, styles, base='oreui', replace=False)` 注册，`Screen.setDefaultTheme` 可设置当前端新表单的默认主题。完整样式优先级及 JSON UI 模板要求见[主题与网格](https://modsapi.pages.dev/docs/extra_lib/FormUI/themes-grid/)。
+自定义主题通过 `Theme.register(name, styles, base='oreui', replace=False)` 注册，`Screen.setDefaultTheme` 可设置当前端新表单的默认主题。完整样式优先级及 JSON UI 模板要求见[主题与网格](https://modsapi.nekoawa.com/docs/extra_lib/FormUI/themes-grid/)。
 
 同一文档还给出 `Screen.setGrid` 与 `Form.create(..., grid=..., layout=...)` 的用法：窗口位置相对屏幕网格，控件位置相对内容网格，行列从 0 开始，支持跨格。所有控件添加方法新增末尾参数 grid；旧 `grids=[...]` 和 `layout=False` 使用顺序布局。主题和全局网格在创建 Form 时保存快照。
 
@@ -66,7 +66,7 @@ params 必须是字典，默认空字典；注册控件的客户端 `onCreate` �
 
 Observable 可以保存列表、字典及普通可传输值。替换容器使用 `setValue(新列表或字典)`；原地修改已有容器不会自动通知。`subscribe(callback)` 的参数是本次新值，回调期间 `getValue()` 仍是旧值；回调内再次 setValue 会排队。派生运算如 `count + 1` 返回新的 Observable，`bool(observable)` 才直接读取当前值。
 
-`update(fn)` 把当前数据副本传给 fn，使用其返回值更新；可写 `count.update(lambda value: value + 1)`，避免重入时基于旧值重复计算。`map(fn)` 创建派生 Observable，构建表单时创建并复用。`watch(fn, immediate=True)` 默认立即通知当前值，并返回可重复调用的取消函数；不改变 subscribe 返回 None 的约定。详细示例见[表单与状态](https://modsapi.pages.dev/docs/extra_lib/FormUI/api-design/)。
+`update(fn)` 把当前数据副本传给 fn，使用其返回值更新；可写 `count.update(lambda value: value + 1)`，避免重入时基于旧值重复计算。`map(fn)` 创建派生 Observable，构建表单时创建并复用。`watch(fn, immediate=True)` 默认立即通知当前值，并返回可重复调用的取消函数；不改变 subscribe 返回 None 的约定。详细示例见[表单与状态](https://modsapi.nekoawa.com/docs/extra_lib/FormUI/api-design/)。
 
 不要把 `observable == value` 当普通布尔比较或拿它做对象身份判断：比较运算会产生派生 Observable。身份判断用 `is`，比较当前值用 `getValue()`。
 
@@ -82,7 +82,7 @@ Observable 可以保存列表、字典及普通可传输值。替换容器使用
 - 在 `Form.create` 中传入 `layout={'combineUI': True}`，每次显示时会嵌入当时的栈顶界面。客户端使用 `form.show()`，服务端使用 `form.show(playerId)`。只指定 combineUI 时沿用原有内容布局。表单随宿主关闭，`close` 只移除表单控件。`form.show(playerId).onClose(callback)` 的关闭原因为 `api`（接口关闭）、`user`（用户或宿主关闭），或 `unavailable`（服务端请求嵌入时目标客户端无法挂载，或异步创建原生控件失败）。玩家离线只清理状态。onClose 返回 None。
 - `show(playerId, onClose=callback)` 在发送前绑定回调。旧的 `.show(...).onClose(...)` 继续可用。
 - `close()` 默认客户端关闭本地，服务端发给全部在线玩家；服务端单人关闭使用 `close(playerId)`。`Screen.closeAllForms(target=None)` 默认本地/全部在线玩家，业务清理优先关闭自己拥有的表单。服务端目标支持生成器并去重；空集合不发送操作。
-- 固定控件定义完成后可调用 `form.bindTemplate('my_forms.settings')`。用 `tools/compile_form.py` 从同一工厂生成资源包控件，客户端和服务端照常调用 `show`。`bindTemplate(None)` 恢复动态创建，导出原生结构字典使用 `toJsonUI(name)`。具体命令和回退行为见 [表单预编译](https://modsapi.pages.dev/docs/extra_lib/FormUI/compiled-forms/)。
+- 固定控件定义完成后可调用 `form.bindTemplate('my_forms.settings')`。用 `tools/compile_form.py` 从同一工厂生成资源包控件，客户端和服务端照常调用 `show`。`bindTemplate(None)` 恢复动态创建，导出原生结构字典使用 `toJsonUI(name)`。具体命令和回退行为见 [表单预编译](https://modsapi.nekoawa.com/docs/extra_lib/FormUI/compiled-forms/)。
 - 可以在 show 后或 Custom.onCreate 中追加控件，库会创建并重排；不要为一次追加重复 show。
 - 同时显示多张表单时，先等首个 FormUI 页面完成创建，再显示后续表单，并设置适当的位移、尺寸及 `hideOtherForms=False`。不要假设连续首次 show 会自动落在同一页面上。
 
@@ -96,4 +96,4 @@ Observable 可以保存列表、字典及普通可传输值。替换容器使用
 
 尺寸支持数字像素、`50%`、`50%-8px`、`72%y`、`default`、`fill`；百分比相对直接父控件，`%x/%y` 指定父宽/高，同一表达式不能混用参考轴。根尺寸或偏移设为 default 可恢复原生初始布局。
 
-`fontSize` 是非负有限缩放倍数，不是像素字号。创建时 default 保留模板设置，运行时 default 恢复 1.0。滑动条 step=0 为连续模式，负步长取绝对值，反向边界自动排序，超范围展示值钳制；边界更新不主动改写 Observable 原值。详细规则阅读[布局参数](https://modsapi.pages.dev/docs/extra_lib/FormUI/layout-parameters/)。
+`fontSize` 是非负有限缩放倍数，不是像素字号。创建时 default 保留模板设置，运行时 default 恢复 1.0。滑动条 step=0 为连续模式，负步长取绝对值，反向边界自动排序，超范围展示值钳制；边界更新不主动改写 Observable 原值。详细规则阅读[布局参数](https://modsapi.nekoawa.com/docs/extra_lib/FormUI/layout-parameters/)。
