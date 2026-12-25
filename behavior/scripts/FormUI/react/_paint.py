@@ -1,19 +1,23 @@
 # -*- coding: utf-8 -*-
 """把布局结果转换成有序的原生绘制操作。"""
 import math
-import re
 
 from ._element import textValue
 from ._edit_touch import handles
 from ._editor import _floor
 from ._events import interactive
+from ._drag import draggable
 from ._font import characters
 from ._layout import Node, _align, _SIDES
-from ._label import TextGroup, Surface, ShaderPanel
+from ._label import TextGroup, Surface, SoftBox, ShaderPanel
 from ._matrix import Matrix, intersect
 from ._values import Units, clamp, color, number, splitValues
 from ._gradient import gradient
-from ._visual import asset, box, crop, filters, filtered, grow, layers, ring, shadows, imageSize, position, pixels
+from ._visual import asset, box, crop, grow, layers, ring, shadows, imageSize, position, pixels, slices
+from ._filter import filters, filtered, picture
+from ._blur import backdrop
+from ._refract import Lens, apply as refract
+from ._blend import blend, over
 from ._shape import strips
 
 
@@ -59,8 +63,9 @@ def _strips(width, height, radii, steps=0):
 
 def _context(node):
     style = node.style
-    return (node.parent is None or node.topLayer or node.clip or node.path or style.get('isolation') == 'isolate' or
+    return (node.parent is None or node.topLayer or node.clip or node.path or draggable(node) or style.get('isolation') == 'isolate' or
             style.get('position') in ('fixed', 'sticky') or style.get('z-index', 'auto') != 'auto' or
+            style.get('mix-blend-mode', 'normal') != 'normal' or style.get('perspective', 'none') != 'none' or
             number(style.get('opacity'), 1.) < 1. or any(style.get(name, 'none') != 'none'
                 for name in ('transform', 'filter', 'backdrop-filter', 'mask-image')))
 
@@ -85,11 +90,16 @@ def _stack(node):
     return result
 
 
-def staticBranches(document, motions):
+def staticBranches(document, motions, panel=None):
     """只缓存没有动画的整棵子树。父元素有动画时，它的子元素也要参与重绘。"""
-    if not motions:
+    if not motions and not panel:
         return {}
     moving = set(motion.node for motion in motions)
+    if panel:
+        moving.add(panel)
+    # 有混合模式的前景依赖先绘制的背景。仅将这些分支加入重绘范围。
+    if document.root:
+        moving.update(n for n in document.root._nodes.values() if n.style.get('mix-blend-mode', 'normal') != 'normal')
     paths = set(moving)
     for node in moving:
         parent = node.parent
@@ -116,8 +126,15 @@ class Frame(object):
         self.overlays = set()
         self.targets = []
         self.glass = []
+        self.lenses = []
+        self.lensImages = {}
+        self.reserves = []
         self._counts = {}
         self._order = {}
+        self._isolate = 0
+        self._layerStart = 0
+        self._flat = document is None
+        self.variants = [] if document and getattr(document.root, '_compiling', False) else None
         if document is not None:
             viewport = (0.0, 0.0, document.width, document.height)
             self._order = _stack(document)
@@ -137,6 +154,8 @@ class Frame(object):
                     self._paint(item, None, viewport, 1.)
                     if len(self.commands) > start:
                         self.overlays.add(self.commands[start][0])
+            if self.lenses:
+                refract(self, _WHITE, root)
 
     def _add(self, node, kind, parent, geometry, data=None):
         index = self._counts.get((node.key, kind), 0)
@@ -145,13 +164,56 @@ class Frame(object):
         self.commands.append((key, kind, parent, geometry, data))
         return key
 
-    def _image(self, node, parent, rect, tint, alpha, texture=_WHITE, reserve=False, uv=None, raw=False):
+    def _base(self, node, start=0):
+        """只合成覆盖取样点的已知颜色，隔离组从自己的背景开始。"""
+        px, py = node.matrix.point(node.width * .5, node.height * .5)
+        result = (0., 0., 0., 0.)
+        for i in range(len(self.commands) - 1, max(self._isolate, start) - 1, -1):
+            key, kind, parent, rect, data = self.commands[i]
+            x, y, w, h, rotation = rect
+            if not (x <= px < x + w and y <= py < y + h):
+                continue
+            if kind == 'image' and data[0] == _WHITE:
+                tint = data[1] + (data[2],)
+            elif kind == 'surface' and hasattr(data, 'sample'):
+                tint = data.sample(px, py)
+                if tint is None:
+                    continue
+            elif kind == 'surface' and not data.direction:
+                tint = data.fill[:3] + (data.fill[3] * data.alpha,)
+            else:
+                continue
+            result = over(tint, result)
+            if result[3] >= 1.:
+                break
+        return result
+
+    def _soft(self, node, parent, rect, tint, alpha, blur, radii):
+        if tint[3] and min(rect[2:]) > 0:
+            data = SoftBox(node, alpha, tint, rect, blur, radii)
+            self._add(node, 'surface', parent, data.bounds() + (0,), data)
+
+    def _image(self, node, parent, rect, tint, alpha, texture=_WHITE, reserve=False, uv=None, raw=False,
+               src=None, gray=False):
         if rect[2] <= 0 or rect[3] <= 0 or (not reserve and tint[3] * alpha <= 0):
             return
-        if not raw:
+        if not raw and (texture == _WHITE or not src):
             tint = filtered(node, tint)
         path = getattr(node, 'path', None)
-        for area in strips(rect, path) if path else (rect,):
+        if not raw and texture != _WHITE and src:
+            texture, tint, gray, silhouette = picture(node, src, texture, tint, self.variants)
+            if getattr(node, 'filterShadows', ()):
+                for dx, dy, blur, shade in node.filterShadows:
+                    self._picture(node, parent, grow(rect, 0, dx, dy), shade, alpha * tint[3], silhouette, uv, blur)
+            if getattr(node, 'filterBlur', 0):
+                self._picture(node, parent, rect, tint, alpha, texture, uv, node.filterBlur, gray)
+                return
+        areas = (rect,)
+        if path:
+            areas = strips(rect, path)
+        elif uv and node.matrix.projected and not raw:
+            areas = slices(node.matrix, rect)
+        for area in areas:
             data = (texture, tint[:3], tint[3] * alpha)
             if uv:
                 if area != rect:
@@ -160,7 +222,25 @@ class Frame(object):
                     data += (((u + du, v + dv), size),)
                 else:
                     data += (uv,)
-            self._add(node, 'image', parent, node.matrix.geometry(*area), data)
+            if gray:
+                data = data[:3] + (data[3] if uv else None, True)
+            if not self._flat and not raw and texture == _WHITE and node.matrix.projected:
+                self._soft(node, parent, area, tint, alpha, 0., (0.,) * 4)
+            else:
+                self._add(node, 'image', parent, node.matrix.geometry(*area), data)
+
+    def _picture(self, node, parent, rect, tint, alpha, texture, uv, blur, gray=False):
+        # 原生图片没有邻域采样器，九个平移副本共用同一张纹理。
+        if blur <= 0:
+            self._image(node, parent, rect, tint, alpha, texture, uv=uv, raw=True, gray=gray)
+            return
+        total = 1. - alpha * tint[3]
+        for x, y, k in ((-1, -1, 1), (1, -1, 1), (-1, 1, 1), (1, 1, 1),
+                        (0, -1, 2), (0, 1, 2), (-1, 0, 2), (1, 0, 2), (0, 0, 4)):
+            weight = alpha * k / 16.
+            total += weight * tint[3]
+            self._image(node, parent, grow(rect, 0, x * blur, y * blur), tint,
+                        weight / max(.000001, total), texture, uv=uv, raw=True, gray=gray)
 
     def _shadows(self, node, parent, alpha, inset):
         for inner, dx, dy, blur, spread, tint in shadows(node, 'box-shadow'):
@@ -178,16 +258,22 @@ class Frame(object):
 
     def _layers(self, node, parent, alpha, mask=None):
         name = 'mask' if mask else 'background'
-        for image, path, rect, visible, iw, ih in layers(node, name):
+        modes = splitValues(node.style.get('background-blend-mode', 'normal'), ',') or ['normal']
+        start = self._layerStart
+        for index, image, path, rect, visible, iw, ih in layers(node, name, True):
+            mode = 'normal' if mask else modes[index % len(modes)]
+            base = self._base(node, start) if mode != 'normal' else None
             if path:
-                self._image(node, parent, visible, mask or (1, 1, 1, 1), alpha, path, uv=crop(rect, visible, iw, ih, bool(node.path)))
+                self._image(node, parent, visible, blend(mode, base, mask or (1, 1, 1, 1)), alpha, path,
+                            uv=crop(rect, visible, iw, ih, bool(node.path) or node.matrix.projected),
+                            src=image[4:-1].strip(' "\''))
             elif 'gradient(' in image:
-                gradient(self, node, parent, alpha, image, rect, visible, mask)
+                gradient(self, node, parent, alpha, image, rect, visible, mask, mode, base)
 
     def _decorate(self, node, parent, alpha):
         m = node.matrix
-        state = (parent, node.size, m.a, m.b, m.c, m.d, m.x, m.y, alpha, node.filterColor,
-                 node.border, node.radii, node.units.rootFont, node.pointerStyle)
+        state = (parent, node.size, m.a, m.b, m.c, m.d, m.x, m.y, getattr(m, 'rows', None), alpha, node.filterColor,
+                 node.border, node.radii, node.units.rootFont, node.pointerStyle, node.filterBlur, node.filterShadows)
         if node.decorations and node.decorations[0] == state:
             for command in node.decorations[1]:
                 key = command[0]
@@ -209,12 +295,24 @@ class Frame(object):
         reserve = node.pointerStyle and background in ('none', '') and not mask
         if shader and 'box-shadow' in style:
             self._shadows(node, parent, alpha, False)
+        if shader and not mask and (fill[3] or any(node.border) or 'gradient(' in background):
+            for dx, dy, sigma, tint in node.filterShadows:
+                self._soft(node, parent, (dx, dy, width, height), tint, alpha, sigma, node.radii)
+        self._layerStart = len(self.commands)
         clip = box(node, splitValues(style.get('background-clip', 'border-box'), ',')[-1])
         simple = (shader and not mask and not node.path and background in ('none', '') and
                   style.get('box-shadow', 'none') == 'none' and clip == (0, 0, width, height) and
                   (any(node.radii) or any(node.border)) and (fill[3] or any(node.border) or reserve)
                   and len(set(node.border)) == 1 and len(set(colors)) == 1)
-        if simple:
+        if shader and not mask and node.filterBlur and fill[3] and not node.path:
+            self._soft(node, parent, clip, filtered(node, fill), alpha, node.filterBlur, node.radii)
+            if background != 'none':
+                self._layers(node, parent, alpha)
+            for size, tint, rect in zip(node.border, colors, ((0, 0, width, top), (width - right, 0, right, height),
+                                       (0, height - bottom, width, bottom), (0, 0, left, height))):
+                if size:
+                    self._soft(node, parent, rect, filtered(node, tint), alpha, node.filterBlur, (0.,) * 4)
+        elif simple:
             panel = Surface(node, alpha, filtered(node, fill), filtered(node, colors[0]))
             self._add(node, 'surface', parent, node.bounds + (0,), panel)
         else:
@@ -252,11 +350,13 @@ class Frame(object):
 
     def _line(self, node, parent, alpha, line, x, y, clip, tint=None, blur=0.):
         if tint is None:
+            for dx, dy, sigma, shade in getattr(node, 'filterShadows', ()):
+                self._line(node, parent, alpha, line, x + dx, y + dy, clip, shade, sigma)
             if 'text-shadow' in node.style:
                 for _, dx, dy, radius, spread, shade in shadows(node, 'text-shadow'):
-                    self._line(node, parent, alpha, line, x + dx, y + dy, clip, shade, radius)
-            tint = color(node.style.get('color', 'black'))
-        tint = filtered(node, tint)
+                    self._line(node, parent, alpha, line, x + dx, y + dy, clip, filtered(node, shade), radius)
+            tint = filtered(node, color(node.style.get('color', 'black')))
+        blur = math.hypot(blur, getattr(node, 'filterBlur', 0.))
         font = node.units.font
         if font <= 0 or not tint[3]:
             return
@@ -276,7 +376,8 @@ class Frame(object):
         decoration = node.style.get('text-decoration', '')
         for name, offset in (('underline', .98), ('line-through', .5)):
             if name in decoration:
-                self._image(node, parent, (start, y + offset * font, x - start, max(.75, font / 16)), tint, alpha)
+                self._image(node, parent, (start, y + offset * font, x - start, max(.75, font / 16)),
+                            tint, alpha, raw=True)
 
     def _text(self, node, parent, alpha, clip):
         for index, (line, width) in enumerate(node.lines):
@@ -364,7 +465,8 @@ class Frame(object):
             iw, ih = pixels(node, node.props['src'], iw, ih)
             if min(visible[2:]) > 0:
                 self._image(node, parent, visible, _tint(node, node.props.get('tint', 'white')), alpha, path,
-                            uv=crop(image, visible, iw, ih, bool(node.path)))
+                            uv=crop(image, visible, iw, ih, bool(node.path) or node.matrix.projected),
+                            src=node.props['src'])
         elif node.tag == 'item':
             self._item(node, parent, rect, alpha, clip)
         elif node.tag == 'paper-doll':
@@ -461,9 +563,11 @@ class Frame(object):
 
     def _paint(self, node, parent, clip, alpha):
         style = node.style
-        if style['display'] == 'none' or getattr(node, 'autoHidden', False) or node.matrix.inverse(0, 0) is None:
+        if (style['display'] == 'none' or getattr(node, 'autoHidden', False) or
+                getattr(node, 'culled', False) or node.matrix.inverse(0, 0) is None):
             return
-        alpha *= clamp(number(style.get('opacity'), 1.0)) * filters(node)
+        base = self._base(node) if style.get('mix-blend-mode', 'normal') != 'normal' else None
+        alpha *= clamp(number(style.get('opacity'), 1.0)) * filters(node, base)
         bounds = node.bounds
         visible = node.visible and min(node.size) > 0
         region = intersect(bounds, clip) if clip else bounds
@@ -471,6 +575,9 @@ class Frame(object):
             if node.clip:
                 return
             visible = False
+        isolate = self._isolate
+        if node.topLayer or style.get('isolation') == 'isolate':
+            self._isolate = len(self.commands)
         hit = visible and style.get('pointer-events') != 'none' and interactive(node)
         # 文本框的命中层放在光标和选区之前，跨行增减高亮时保持按钮层级稳定。
         if hit and node.editable():
@@ -478,12 +585,14 @@ class Frame(object):
             self._add(node, 'button', parent, region + (0,), None)
             hit = False
         if visible and alpha > 0:
-            effect = style.get('backdrop-filter', style.get('-webkit-backdrop-filter', ''))
-            blur = re.search(r'blur\(([^)]+)\)', effect)
-            if blur:
-                radius = node.units.length(blur.group(1))
-                if radius > 0:
-                    self.glass.append((node, radius, alpha, clip))
+            if any(prop in style for prop in ('backdrop-filter', 'glass', '-fui-refraction', '-fui-highlight')):
+                for effect in backdrop(node):
+                    self.glass.append((node, effect, alpha, clip))
+                    if (isinstance(effect, tuple) and len(effect) == 8 and effect[1] and
+                            not effect[5] and not node.matrix.projected):
+                        lens = Lens(node, effect, alpha, clip)
+                        if lens.pad:
+                            self.lenses.append((len(self.commands), lens))
             if node.tag != '#text':
                 self._decorate(node, parent, alpha)
             if node.editable() and node.root._focus == node.key:
@@ -508,9 +617,14 @@ class Frame(object):
             cached = self.cache[child]
             if cached is None:
                 start, targets, glass = len(self.commands), len(self.targets), len(self.glass)
+                first = len(self.lenses)
                 self._paint(child, parent, clip, alpha)
-                self.cache[child] = self.commands[start:], self.targets[targets:], self.glass[glass:]
+                lenses = [(stop - start, lens) for stop, lens in self.lenses[first:]]
+                self.cache[child] = self.commands[start:], self.targets[targets:], self.glass[glass:], lenses
             else:
+                start = len(self.commands)
+                self.lenses.extend((start + stop, lens) for stop, lens in cached[3])
                 self.commands.extend(cached[0])
                 self.targets.extend(cached[1])
                 self.glass.extend(cached[2])
+        self._isolate = isolate

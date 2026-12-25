@@ -28,7 +28,7 @@ _CAMEL = re.compile('[A-Z]')
 
 def _defaults(tag):
     style = {'display': 'inline' if tag in _INLINE else 'block'}
-    if tag in ('head', 'meta', 'style', 'title', 'script', 'link', 'template', 'noscript'):
+    if tag in ('head', 'meta', 'style', 'title', 'script', 'link', 'template', 'noscript', 'defs', 'filter'):
         style['display'] = 'none'
     elif tag == 'option':
         style.update({'padding-left': 5, 'padding-top': 3, 'padding-bottom': 3})
@@ -183,7 +183,7 @@ def declarations(style):
                 important = True
                 value = value[:-10].strip()
         if name.startswith('-webkit-') and name[8:] in ('mask', 'mask-image', 'mask-size', 'mask-position',
-                'mask-repeat', 'appearance', 'user-select', 'backdrop-filter'):
+                'mask-repeat', 'appearance', 'user-select', 'backdrop-filter', 'filter', 'backface-visibility'):
             name = name[8:]
         yield name, value, important
 
@@ -316,6 +316,9 @@ class StyleSheet(object):
         props = node.props
         style = dict((name, parent[name]) for name in _INHERIT if name in parent)
         base = dict(defaults) if defaults is not None else _defaults(node.tag)
+        if node.tag == 'svg' and not props.get('src') and node.children and all(
+                child.tag in ('defs', 'filter', 'title', 'desc', '#text') for child in node.children):
+            base['display'] = 'none'
         if node.tag == 'font' and props.get('face'):
             base['font-family'] = props['face']
         if node.tag == 'option' and ('highlight' in node.states or 'hover' in node.states):

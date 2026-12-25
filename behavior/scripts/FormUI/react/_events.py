@@ -6,6 +6,7 @@ from ._font import characters
 from ._layout import _align
 from ._edit_touch import EditTouch, mouse_tap, touch_input
 from ._forms import focusable, _inside
+from ._drag import draggable, PanelDrag
 
 
 def _parents(node):
@@ -23,7 +24,7 @@ def interactive(node):
         return False
     if node.tag == '#text':
         return node.style.get('user-select') in ('text', 'all') and not node.parent.pseudo
-    return (node.topLayer or node.pointerStyle or node.field or focusable(node) or 'popovertarget' in node.props or
+    return (node.topLayer or node.pointerStyle or node.field or draggable(node) or focusable(node) or 'popovertarget' in node.props or
             node.tag in ('button', 'select', 'input', 'textarea', 'a', 'label', 'summary', 'option') or scrollable(node) or
             any(key.startswith('on') and callable(value) for key, value in node.props.items()))
 
@@ -49,6 +50,7 @@ class Event(object):
         self.type = name[2:].lower()
         self.target = self.currentTarget = target
         self.clientX, self.clientY = point
+        self.x, self.y = value if name.startswith('onDrag') else point
         self.localX, self.localY = target.matrix.inverse(*point) or (0, 0)
         self.nativeEvent = native
         self.value = value if value is not None else target.value
@@ -56,6 +58,9 @@ class Event(object):
         self.bubbles = name not in ('onMouseEnter', 'onMouseLeave', 'onInvalid')
         self.deltaX = native.get('deltaX', 0) if isinstance(native, dict) else 0
         self.deltaY = native.get('deltaY', 0) if isinstance(native, dict) else 0
+        if name.startswith('onDrag') and root._panelDrag:
+            x, y = root._panelDrag.origin
+            self.deltaX, self.deltaY = self.x - x, self.y - y
         self.key = value if name.startswith('onKey') else None
         self.pointerId = root._pointerId
         self.pointerType = (native or {}).get('pointerType', 'mouse') if isinstance(native, dict) else 'mouse'
@@ -80,6 +85,8 @@ class EventMixin(object):
         self._dismissOnUp = None
         self._hover = self._active = self._focus = None
         self._drag = None
+        self._panelDrag = None
+        self._positions = {}
         self._dragged = False
         self._caretLit, self._blinkState = True, None
         self._touchEdit = self._lastEditTap = None
@@ -126,7 +133,7 @@ class EventMixin(object):
 
     def _needsMove(self):
         """只在按下的元素或其父级处理拖动时跟踪鼠标。"""
-        if self._drag or self._capture or self._scrollDrag:
+        if self._panelDrag or self._drag or self._capture or self._scrollDrag:
             return True
         for node in _parents(self._nodes.get(self._active)):
             for name in ('onPointerMove', 'onPointerMoveCapture', 'onMouseMove', 'onTouchMove', 'onMouseMoveCapture', 'onTouchMoveCapture'):
@@ -324,7 +331,13 @@ class EventMixin(object):
                 break
 
     def _startScroll(self, node, point):
+        allowDrag = True
         for item in _parents(node):
+            if allowDrag and draggable(item):
+                self._panelDrag = PanelDrag(item, point)
+                return
+            if item.tag in ('input', 'textarea', 'select', 'option') or item.topLayer:
+                allowDrag = False
             if item.style.get('touch-action') == 'none':
                 return
             if not scrollable(item):
@@ -387,6 +400,12 @@ class EventMixin(object):
             self._pointerStyle('active', _parents(active), ())
 
     def _dispatch(self, action, point, data):
+        if self._panelDrag and action == 'down':
+            if isinstance(data, dict) and data.get('pointerId', self._pointerId) != self._pointerId:
+                return
+            self._dispatch('cancel', self._lastPoint, None)
+            if self.closed:
+                return
         self._lastPoint = point
         if action == 'down':
             if self._editDrag is not None:
@@ -456,6 +475,8 @@ class EventMixin(object):
                     return
                 event = self._emit(target, 'onTouchMove', point, data)
                 if event.defaultPrevented or pointer.defaultPrevented:
+                    if self._panelDrag:
+                        self._panelDrag.last = point
                     return
                 if self._editDrag == active.key:
                     editor = self._editor(active)
@@ -472,9 +493,17 @@ class EventMixin(object):
                     self._dragged = bool(self.getSelection())
                 elif self._sliding:
                     self._slide(active, point, data)
+                elif self._panelDrag:
+                    self._panelDrag.move(self, point, data)
                 elif self._drag and (not captured or self._scrollDrag):
                     self._dragScroll(active, point)
         elif action in ('up', 'cancel'):
+            if self._panelDrag:
+                self._panelDrag.finish(self, point, data, action == 'cancel')
+                self._panelDrag = None
+                if self.closed:
+                    return
+                captured = self._nodes.get(self._capture)
             if self._touchEdit:
                 gesture, self._touchEdit = self._touchEdit, None
                 self._editDrag = None

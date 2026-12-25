@@ -100,13 +100,17 @@ class _Control(object):
                 sprite = not self.data or self.data[0] != texture
                 if sprite:
                     self.control.SetSprite(nativeText(textValue(texture)))
-                if len(data) > 3:
-                    if sprite or data[3:] != self.data[3:]:
+                if len(data) > 3 and data[3]:
+                    if sprite or data[3:4] != self.data[3:4]:
                         self.control.SetSpriteUV(data[3][0])
                         self.control.SetSpriteUVSize(data[3][1])
-                elif self.data and len(self.data) > 3:
+                elif self.data and len(self.data) > 3 and self.data[3]:
                     self.control.SetSpriteUV((0., 0.))
                     self.control.SetSpriteUVSize((0., 0.))
+                gray = len(data) > 4 and data[4]
+                previousGray = bool(self.data and len(self.data) > 4 and self.data[4])
+                if (gray != previousGray or sprite and gray) and hasattr(self.control, 'SetSpriteGray'):
+                    self.control.SetSpriteGray(gray)
                 if sprite or tint != self.data[1]:
                     self.control.SetSpriteColor(tint)
                 if sprite or alpha != self.data[2]:
@@ -378,7 +382,7 @@ class Renderer(object):
             self._pollGrip(gesture)
         if self.root.closed or self._pending is not None:
             return
-        if self._pointer and self._pointer[3] is not None:
+        if self._pointer and (self._pointer[3] is not None or self.root._panelDrag):
             self._movePointer()
         if self._repeatDelete and not self.root.closed:
             self._repeatKey()
@@ -461,6 +465,8 @@ class Renderer(object):
                 if action == 'down' and not self.root.closed and self.root._needsMove():
                     key = self.root._active
                     pressed = None
+                    if self.root._panelDrag and (self._prefix or data.get('pointerType') in ('touch', 'pen')):
+                        return
                     if self.root._editDrag is not None:
                         # 复用按钮模板中已有的 pressed 子面板，不创建额外控件。
                         control = self.controls.get((key, 'button', 0))
@@ -629,7 +635,8 @@ class Renderer(object):
     def _prepareControls(self, commands):
         """动画只改变坐标和外观时，保留已有的原生控件和标识。"""
         keys = [command[0] for command in commands]
-        sources = dict((key, data.identifier) for key, kind, clip, geometry, data in commands if kind == 'shader')
+        sources = dict((key, data.identifier) for key, kind, clip, geometry, data in commands
+                       if kind == 'shader' or kind == 'surface' and hasattr(data, 'identifier'))
         if self._keys == keys and self._sources == sources:
             return False
         self._keys, self._sources = keys, sources
@@ -650,9 +657,11 @@ class Renderer(object):
         active = set(keys)
         available = []
         for key in list(self.labels):
-            if key not in active or (key in sources and sources[key] != self.labels[key].identifier):
+            label = self.labels[key]
+            identifier = None if isinstance(label.index, int) else label.identifier
+            if key not in active or sources.get(key) != identifier:
                 label = self.labels.pop(key)
-                if key[1] == 'shader':
+                if not isinstance(label.index, int):
                     label.dispose()
                 else:
                     available.append(label)
@@ -663,10 +672,10 @@ class Renderer(object):
                 label = available.pop()
             else:
                 label = Label.create(sources.get(key), self._actorRender)
-            if label is None and key in sources:
+            if label is None and key[1] == 'shader':
                 self.root._warn('着色器面板需要独占实体标识 %s。' % sources[key])
             if label is None and key[1] == 'run':
-                spare = next((item for item in self.labels if item[1] == 'surface'), None)
+                spare = next((item for item in self.labels if item[1] == 'surface' and item not in sources), None)
                 if spare:
                     label = self.labels.pop(spare)
                 else:
@@ -842,7 +851,7 @@ class Renderer(object):
                     self.root.dispatch('cancel', 0, 0)
         if not visible or self._pending is not None:
             return
-        if self._pointer and self._pointer[3] is None:
+        if self._pointer and self._pointer[3] is None and not self.root._panelDrag:
             self._movePointer()
         if self.root.closed:
             return

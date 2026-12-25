@@ -8,7 +8,7 @@ function createCompiler(parser) {
         'onFocus', 'onBlur', 'onScroll', 'onSubmit', 'onMoveIn', 'onMoveOut', 'onReset',
         'onToggle', 'onBeforeToggle', 'onInvalid', 'onClose', 'onCancel', 'onKeyDown', 'onKeyUp',
         'onPointerDown', 'onPointerMove', 'onPointerUp', 'onPointerCancel', 'onWheel',
-        'onGotPointerCapture', 'onLostPointerCapture'
+        'onGotPointerCapture', 'onLostPointerCapture', 'onDragStart', 'onDrag', 'onDragEnd', 'onDragCancel'
     ])
     const operators = new Set(['+', '-', '*', '/', '%', '===', '!==', '==', '!=',
         '<', '<=', '>', '>=', '&&', '||', '??'])
@@ -209,7 +209,21 @@ function createCompiler(parser) {
         }
 
         handler(fn) {
-            if (fn.async || fn.generator || fn.params.length > 1) fail(fn, '事件只接收一个参数')
+            if (fn.async || fn.generator) fail(fn, '事件暂不支持异步函数和生成器')
+            if (fn.params.length > 1 || fn.params[0]?.type === 'ObjectPattern') {
+                const bindings = []
+                fn.params.forEach((param, index) => {
+                    if (param.type === 'ObjectPattern') {
+                        for (const item of param.properties) {
+                            if (item.type !== 'ObjectProperty' || item.computed) fail(item, '请使用普通事件字段解构')
+                            bindings.push([identifier(item.value), index, property(item.key)])
+                        }
+                    } else bindings.push([identifier(param), index, null])
+                })
+                const locals = bindings.map(item => item[0])
+                const event = fn.params[0].type === 'Identifier' ? fn.params[0].name : ''
+                return ['handler', bindings, this.scope(locals, () => this.actions(fn.body, event))]
+            }
             const event = fn.params.length ? identifier(fn.params[0]) : ''
             return ['handler', event, this.scope([event], () => this.actions(fn.body, event))]
         }
@@ -238,7 +252,7 @@ function createCompiler(parser) {
                 ['preventDefault', 'stopPropagation'].includes(callee.property.name) && !args.length) {
                 return [[callee.property.name]]
             }
-            if (args.length > 1) fail(node, '回调最多接收一个参数')
+            if (args.length > 1) return [['callArgs', this.expression(callee), args.map(arg => this.expression(arg))]]
             return [['call', this.expression(callee), args.length ? this.expression(args[0]) : null]]
         }
 

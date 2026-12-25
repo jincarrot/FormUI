@@ -16,10 +16,12 @@ _ANIMATION = dict(_COMMON, name='none', direction='normal')
 _ANIMATION.update({'fill-mode': 'none', 'iteration-count': '1', 'play-state': 'running'})
 _INITIAL = {'opacity': 1, 'transform': 'none', 'color': 'black', 'background-color': 'transparent',
             'background-position': '0% 0%', 'background-size': 'auto', 'box-shadow': 'none', 'text-shadow': 'none',
-            'backdrop-filter': 'none', 'letter-spacing': 0, 'flex-grow': 0, 'flex-shrink': 1}
+            'filter': 'none', 'backdrop-filter': 'none', 'letter-spacing': 0, 'flex-grow': 0, 'flex-shrink': 1}
 _PAINT = ('opacity', 'transform', 'color', 'background-color', 'backdrop-filter', '-webkit-backdrop-filter',
           'transform-origin', 'background-position', 'background-size', 'box-shadow', 'text-shadow',
-          'mask-position', 'mask-size', 'object-position', 'filter', 'outline-offset', 'outline-width')
+          'mask-position', 'mask-size', 'object-position', 'filter', 'outline-offset', 'outline-width',
+          'perspective', 'perspective-origin', 'transform-style', 'backface-visibility', 'mix-blend-mode',
+          'background-blend-mode', '-fui-refraction', '-fui-dispersion', '-fui-thickness', '-fui-highlight')
 
 
 def shorthand(name, value):

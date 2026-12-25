@@ -9,6 +9,8 @@ from ._values import angle, number, splitValues
 
 class Matrix(object):
 
+    projected = False
+
     def __init__(self, a=1.0, b=0.0, c=0.0, d=1.0, x=0.0, y=0.0):
         self.a, self.b, self.c, self.d = a, b, c, d
         self.x, self.y = x, y
@@ -50,7 +52,7 @@ def _origin(node):
     if len(parts) < 2:
         parts.append('center')
     if parts[0] in ('top', 'bottom') or parts[1] in ('left', 'right'):
-        parts.reverse()
+        parts[0], parts[1] = parts[1], parts[0]
     keywords = {'left': '0%', 'top': '0%', 'center': '50%', 'right': '100%', 'bottom': '100%'}
     return [node.units.length(keywords.get(value, value), size) for value, size in zip(parts, node.size)]
 
@@ -73,8 +75,15 @@ def transform(node, parent):
     if value == 'none':
         return matrix
     x, y = _origin(node)
-    matrix = matrix.translate(x, y)
-    for name, args in functions(value):
+    if re.search(r'(?:3d|perspective|rotate[xy]|translatez|scalez)\(', value, re.I):
+        from ._space import transform3d
+        return transform3d(node, matrix, value, (x, y))
+    matrix = transform2d(node, matrix.translate(x, y), functions(value))
+    return matrix.translate(-x, -y)
+
+
+def transform2d(node, matrix, steps):
+    for name, args in steps:
         parts = splitValues(args, ',')
         if len(parts) < 2:
             parts = splitValues(args)
@@ -98,7 +107,7 @@ def transform(node, parent):
             matrix = matrix.multiply(Matrix(1, ky, kx, 1))
         elif name == 'matrix' and len(parts) == 6:
             matrix = matrix.multiply(Matrix(*[number(part) for part in parts]))
-    return matrix.translate(-x, -y)
+    return matrix
 
 
 def inside(node, x, y):
@@ -106,6 +115,8 @@ def inside(node, x, y):
     if point is None:
         return False
     left, top = point
+    if node.matrix.projected and node.matrix.w + left * node.matrix.p + top * node.matrix.q <= 0:
+        return False
     right, bottom = node.width - left, node.height - top
     if min(left, right, top, bottom) < 0:
         return False

@@ -55,6 +55,7 @@ class Root(FormMixin, EventMixin):
         self._values = {}
         self._batch = 0
         self._paintPending = False
+        self._dragPaint = self._dragCache = None
         self._editFrame = self._pendingEditor = None
         self._dirty = self._styleDirty = False
         self.closed = False
@@ -215,12 +216,14 @@ class Root(FormMixin, EventMixin):
                 and self._editFrame and not self._timeline.active and not self._dirty and not self._styleDirty):
             self._draw(False)
 
-    def _requestPaint(self):
+    def _requestPaint(self, panel=None):
         self._pendingEditor = None
+        if not self._paintPending or panel is None:
+            self._dragPaint = panel
         if self._renderer and self._batch:
             self._paintPending = True
         else:
-            self._draw(False, True)
+            self._draw(False, not panel)
 
     def _draw(self, layout, reset=False):
         field, self._pendingEditor = self._pendingEditor, None
@@ -229,18 +232,22 @@ class Root(FormMixin, EventMixin):
             self._paintPending = False
             self._renderer.update(self._editFrame)
             return
-        if self._paintPending:
+        panel, self._dragPaint = self._dragPaint, None
+        if panel and (not self._panelDrag or self._nodes.get(panel.key) is not panel):
+            panel, reset = None, True
+        if panel is not self._dragCache or self._paintPending and not panel:
             reset = True
-            self._paintPending = False
+        self._paintPending = False
         document = self._tree.document
         if layout:
             width, height = self._size
             document.layout(width, height, width, height)
         if layout or reset:
-            self._static = staticBranches(document, self._timeline.active)
+            self._dragCache = panel
+            self._static = staticBranches(document, self._timeline.active, panel)
         document.place(self._scroll, cache=None if layout or reset else self._static)
         frame = Frame(document, self._static)
-        self._editFrame = frame if frame.edit and not self._timeline.active else None
+        self._editFrame = frame if frame.edit and not frame.lenses and not self._timeline.active else None
         self._targets = frame.targets
         if self._renderer:
             self._renderer.update(frame)
@@ -325,6 +332,7 @@ class Root(FormMixin, EventMixin):
         self._restyle.clear()
         self.options.clear()
         self._static.clear()
+        self._dragPaint = self._dragCache = None
         self._editFrame = self._pendingEditor = None
         self._nodes = {}
         self._initForms()

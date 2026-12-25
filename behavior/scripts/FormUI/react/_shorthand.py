@@ -19,7 +19,7 @@ def layers(name, value):
         for index, group in enumerate(splitValues(layer, '/')):
             for part in splitValues(group):
                 if part.startswith(('url(', 'linear-gradient(', 'radial-gradient(', 'repeating-linear-gradient(',
-                                    'repeating-radial-gradient(', 'conic-gradient(')) or part == 'none':
+                                    'repeating-radial-gradient(', 'conic-gradient(', 'repeating-conic-gradient(')) or part == 'none':
                     image = part
                 elif part in ('repeat', 'no-repeat', 'space', 'round', 'repeat-x', 'repeat-y'):
                     repeat.append(part)

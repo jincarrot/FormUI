@@ -1,4 +1,4 @@
 interface:
-  display_name: "FormUI React 转换与编译"
-  short_description: "将 JSX 和 CSS 移植到 Python FormUI React 并预编译原生控件"
-  default_prompt: "使用 $formui-react-compile 将我的 JSX 和 CSS 转换为 Python FormUI React，编译 JSON UI 并验证接入。"
+  display_name: "FormUI React 设计、编译与接入"
+  short_description: "从 React 网页设计到网易 FormUI React 预编译和游戏接入"
+  default_prompt: "使用 $formui-react-compile 按需求设计 React 网页，未指定风格时使用 OreUI，将 JSX 等价移植为 Python FormUI React，再用仓库工具预编译并接入游戏。"

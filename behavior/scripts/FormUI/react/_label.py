@@ -12,9 +12,36 @@ _GROUP_SIZE = 8
 _INDEX_SIZE = 32768
 
 
+def capacity(renderer):
+    """其它挂载点占用的普通实体不能用来拆分当前页面的字形组。"""
+    if not _slots:
+        return _SLOT_COUNT
+    own = sum(isinstance(item.index, int) for item in getattr(renderer, 'labels', {}).values())
+    return _SLOT_COUNT - sum(isinstance(index, int) for index in _slots) + own
+
+
 def _rgb(color):
     red, green, blue = (int(round(channel * 255.0)) for channel in color[:3])
     return float(red * 65536 + green * 256 + blue)
+
+
+def _plane(matrix, w, h, viewport, origin):
+    """二维布局沿用原精度。透视布局用两条边的低字节携带齐次增量，不占用字形组。"""
+    sx, sy = 2. / viewport[0], -2. / viewport[1]
+    if not matrix.projected:
+        return (((origin[0] + matrix.x) * sx - 1., (origin[1] + matrix.y) * sy + 1.,
+                 matrix.a * w * sx, matrix.b * w * sy), (matrix.c * h * sx, matrix.d * h * sy))
+    z = max(.00001, matrix.w)
+    ox, oy = origin[0] * sx - 1., origin[1] * sy + 1.
+
+    def edge(a, b, p, size):
+        delta = int(max(0., min(65535., round(p * size / z * 16384.) + 32768.)))
+        def pack(value, bits):
+            return float(max(0., min(65535., round(value * 4096.) + 32768.)) * 256 + bits)
+        return (pack((a * sx + p * ox) * size / z, delta // 256),
+                pack((b * sy + p * oy) * size / z, delta % 256))
+    return ((128. + matrix.x * sx / z + ox, matrix.y * sy / z + oy) +
+            edge(matrix.a, matrix.b, matrix.p, w), edge(matrix.c, matrix.d, matrix.q, h))
 
 
 class TextGroup(object):
@@ -68,17 +95,13 @@ class TextGroup(object):
         return matrix
 
     def uniforms(self, viewport, origin):
-        matrix = self._matrix()
-        x, y = matrix.point(self.start, self.y + self.font * .5)
-        sx, sy = 2.0 / viewport[0], -2.0 / viewport[1]
+        matrix = self._matrix().translate(self.start, self.y + self.font * .5)
+        first, edge = _plane(matrix, self.font, self.font, viewport, origin)
         rgb = _rgb(self.tint)
         alpha = self.alpha + round(self.blur * 16.) * 2. + (256. if self.upright else 0.)
         codes = tuple(self.codes + [0.0] * (_GROUP_SIZE - len(self.codes)))
         return (
-            ((origin[0] + x) * sx - 1.0, (origin[1] + y) * sy + 1.0,
-             matrix.a * self.font * sx, matrix.b * self.font * sy),
-            (matrix.c * self.font * sx, matrix.d * self.font * sy, rgb,
-             -alpha if self.bold else alpha),
+            first, edge + (rgb, -alpha if self.bold else alpha),
             codes[:4], codes[4:]
         )
 
@@ -96,19 +119,43 @@ class Surface(object):
     def uniforms(self, viewport, origin):
         matrix = self.node.matrix
         width, height = self.node.size
-        sx, sy = 2.0 / viewport[0], -2.0 / viewport[1]
+        first, edge = _plane(matrix, width, height, viewport, origin)
         if self.direction:
             value = -self.direction * 2.0 - self.edge[3] * self.alpha
         else:
             thickness = min(self.node.border[0], 1023.0)
             value = round(thickness * 64.0) * 256.0 + round(self.edge[3] * self.alpha * 255.0)
         return (
-            ((origin[0] + matrix.x) * sx - 1.0, (origin[1] + matrix.y) * sy + 1.0,
-             matrix.a * width * sx, matrix.b * width * sy),
-            (matrix.c * height * sx, matrix.d * height * sy, -float(width), float(height)),
+            first, edge + (-float(width), float(height)),
             self.node.radii,
             (_rgb(self.fill), self.fill[3] * self.alpha, _rgb(self.edge), float(value))
         )
+
+
+class SoftBox(Surface):
+    """以局部边界外扩三倍标准差。阴影和元素模糊不需要重复创建同心矩形。"""
+
+    def __init__(self, node, alpha, fill, rect, sigma, radii):
+        Surface.__init__(self, node, alpha, fill, fill, 9)
+        self.rect, self.radii = rect, radii
+        self.sigma = min(255., sigma)
+        self.pad = 3. * self.sigma
+
+    def bounds(self):
+        x, y, w, h = self.rect
+        return self.node.matrix.translate(x - self.pad, y - self.pad).bounds(w + self.pad * 2, h + self.pad * 2)
+
+    def uniforms(self, viewport, origin):
+        x, y, w, h = self.rect
+        matrix = self.node.matrix.translate(x - self.pad, y - self.pad)
+        first, edge = _plane(matrix, w + self.pad * 2, h + self.pad * 2, viewport, origin)
+        return (
+            first, edge + (-w, h),
+            self.radii, (_rgb(self.fill), self.fill[3] * self.alpha, self.sigma, -18.)
+        )
+
+    def fallback(self, frame):
+        frame._image(self.node, None, self.rect, self.fill, self.alpha, raw=True)
 
 
 class ShaderPanel(object):

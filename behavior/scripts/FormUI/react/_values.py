@@ -235,6 +235,16 @@ def color(value, default=(0.0, 0.0, 0.0, 0.0)):
     return tint
 
 
+def _mix_stop(arg):
+    parts = splitValues(arg)
+    weight = None
+    for index in (-1, 0):
+        if len(parts) > 1 and parts[index].endswith('%'):
+            weight = number(parts.pop(index)[:-1]) * .01
+            break
+    return color(' '.join(parts), None), weight
+
+
 def _color(value, default):
     """接受 CSS 颜色和 FormUI 常用的 0 到 1 的 RGB、RGBA 元组。"""
     if isinstance(value, (tuple, list)) and len(value) in (3, 4):
@@ -246,20 +256,12 @@ def _color(value, default):
         args = splitValues(value[10:-1], ',')
         if len(args) != 3 or args[0].strip() != 'in srgb':
             return default
-        colors, weights = [], []
-        for arg in args[1:]:
-            parts = splitValues(arg)
-            weight = None
-            for index in (-1, 0):
-                if len(parts) > 1 and parts[index].endswith('%'):
-                    weight = number(parts.pop(index)[:-1]) * .01
-                    break
-            tint = color(' '.join(parts), None)
-            if tint is None:
-                return default
-            colors.append(tint)
-            weights.append(weight)
-        a, b = weights
+        x, a = _mix_stop(args[1])
+        if x is None:
+            return default
+        y, b = _mix_stop(args[2])
+        if y is None:
+            return default
         if a is None:
             a = .5 if b is None else 1. - b
         if b is None:
@@ -267,7 +269,6 @@ def _color(value, default):
         total = a + b
         if total <= 0 or min(a, b) < 0:
             return default
-        x, y = colors
         a, b = a * x[3], b * y[3]
         if not a + b:
             return (0., 0., 0., 0.)

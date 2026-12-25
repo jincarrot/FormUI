@@ -18,7 +18,7 @@ _FORBIDDEN = ('__proto__', 'constructor', 'prototype')
 _LENGTHS = {'read': 2, 'at': 3, 'text': 2, 'list': 2, 'dict': 2, 'node': 4,
             'cond': 4, 'op': 4, 'unary': 3, 'map': 5, 'handler': 3}
 _ACTIONS = {'set': 3, 'update': 4, 'close': 1, 'preventDefault': 1, 'stopPropagation': 1,
-            'if': 4, 'call': 3}
+            'if': 4, 'call': 3, 'callArgs': 3}
 _INITIALIZERS = {'let': 3, 'state': 4}
 
 
@@ -103,6 +103,7 @@ def _eventData(event):
     return {'target': target(event.target), 'currentTarget': target(event.currentTarget),
             'value': event.value, 'type': event.type, 'key': event.key, 'pointerId': event.pointerId,
             'eventPhase': event.eventPhase, 'newState': event.newState, 'oldState': event.oldState,
+            'x': event.x, 'y': event.y, 'deltaX': event.deltaX, 'deltaY': event.deltaY,
             'localX': event.localX, 'localY': event.localY, 'clientX': event.clientX, 'clientY': event.clientY}
 
 
@@ -117,9 +118,15 @@ class _Handler(object):
         self.scope.program.reset()
         self.run(event, _eventData(event))
 
-    def run(self, event, value):
+    def run(self, event, value, rest=()):
         scope = self.scope.child()
-        if self.name:
+        if isinstance(self.name, list):
+            args = (value,) + tuple(rest)
+            for name, index, field in self.name:
+                scope.program.spend()
+                arg = _field(args, index)
+                scope.values[name] = arg if field is None else _field(arg, field)
+        elif self.name:
             scope.values[self.name] = value
         scope.actions(self.actions, event)
 
@@ -160,8 +167,10 @@ class _Scope(object):
             value = self.read(item[2])
             if item[1] == '!':
                 return not _truth(value)
-            if item[1] in ('+', '-'):
-                return _number(value) if item[1] == '+' else -_number(value)
+            if item[1] == '+':
+                return _number(value)
+            if item[1] == '-':
+                return _binary('*', -1, value)
             raise ValueError('不支持的 React 一元运算符。')
         if kind == 'op':
             op, left = item[1], self.read(item[2])
@@ -209,11 +218,15 @@ class _Scope(object):
                 event.stopPropagation()
             elif kind == 'if':
                 self.actions(item[2] if _truth(self.read(item[1])) else item[3], event)
-            elif kind == 'call':
+            elif kind in ('call', 'callArgs'):
                 handler = self.read(item[1])
                 if not isinstance(handler, _Handler):
                     raise ValueError('只能调用导出组件中定义的事件。')
-                handler.run(event, self.read(item[2]))
+                if kind == 'call':
+                    handler.run(event, self.read(item[2]))
+                else:
+                    args = [self.read(arg) for arg in item[2]]
+                    handler.run(event, args[0] if args else None, args[1:])
             else:
                 setter = self.setters[item[1]]
                 if kind == 'update':

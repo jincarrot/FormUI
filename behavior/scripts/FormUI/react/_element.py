@@ -61,7 +61,8 @@ _EVENTS = dict((name.lower(), name) for name in (
     'onTouchStart', 'onTouchMove', 'onTouchEnd', 'onTouchCancel', 'onChange', 'onInput',
     'onFocus', 'onBlur', 'onScroll', 'onSubmit', 'onReset', 'onToggle', 'onBeforeToggle', 'onInvalid',
     'onClose', 'onCancel', 'onKeyDown', 'onKeyUp', 'onPointerDown', 'onPointerMove', 'onPointerUp',
-    'onPointerCancel', 'onGotPointerCapture', 'onLostPointerCapture', 'onWheel', 'onMoveIn', 'onMoveOut'
+    'onPointerCancel', 'onGotPointerCapture', 'onLostPointerCapture', 'onWheel', 'onMoveIn', 'onMoveOut',
+    'onDragStart', 'onDrag', 'onDragEnd', 'onDragCancel'
 ))
 _EVENTS.update(dict((key + 'capture', name + 'Capture') for key, name in list(_EVENTS.items())))
 

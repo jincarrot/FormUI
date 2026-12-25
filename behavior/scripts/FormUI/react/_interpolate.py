@@ -87,6 +87,8 @@ def _transform(value):
 def _identity(name, size):
     if name == 'matrix':
         return ['1', '0', '0', '1', '0', '0']
+    if name == 'matrix3d':
+        return ['1' if i % 5 == 0 else '0' for i in range(16)]
     return ['1' if name.startswith('scale') else '0'] * size
 
 
@@ -105,8 +107,20 @@ def _transforms(start, end):
         last, b = right[index] if index < len(right) else blank
         if first != last or len(a) != len(b):
             return None
-        create = _rotate if name.startswith(('rotate', 'skew')) else _length
-        args = [create(x, y) for x, y in zip(a, b)]
+        if name == 'rotate3d':
+            if index >= len(left):
+                a = b[:3] + ['0']
+            elif index >= len(right):
+                b = a[:3] + ['0']
+            args = [_length(x, y) for x, y in zip(a[:3], b[:3])] + [_rotate(a[-1], b[-1])]
+        elif name == 'perspective' and (index >= len(left) or index >= len(right)):
+            distance = (a if index < len(left) else b)[0]
+            def depth(t, reverse=index >= len(right), distance=distance):
+                return 'calc(%s / %.8f)' % (distance, max(.00000001, 1 - t if reverse else t))
+            args = [depth]
+        else:
+            create = _rotate if name.startswith(('rotate', 'skew')) else _length
+            args = [create(x, y) for x, y in zip(a, b)]
         if not args or None in args:
             return None
         groups.append((name, args))
@@ -191,21 +205,51 @@ def _list(name, start, end):
     return lambda t: ', '.join(' '.join(value(t) for value in items) for items in samples)
 
 
+def _factor(value):
+    return number(value[:-1], 0.) / 100. if value.endswith('%') else number(value, 1.)
+
+
+def _filters(start, end):
+    left, right = list(functions(start)), list(functions(end))
+    samples = []
+    for i in range(max(len(left), len(right))):
+        name = (left if i < len(left) else right)[i][0]
+        empty = '1' if name in ('brightness', 'contrast', 'saturate', 'opacity') else '0'
+        if name == 'drop-shadow':
+            empty = '0 0 0 transparent'
+        a, b = left[i] if i < len(left) else (name, empty)
+        c, d = right[i] if i < len(right) else (name, empty)
+        if a != c:
+            return None
+        if name == 'url':
+            if b != d:
+                return None
+            sample = lambda t, value=b: value
+        elif name == 'drop-shadow':
+            sample = _list('text-shadow', b, d)
+        elif name == 'hue-rotate':
+            sample = _rotate(b, d)
+        elif name == 'blur':
+            sample = _length(b or '0', d or '0')
+        else:
+            sample = _length(_factor(b.strip()), _factor(d.strip()))
+        if sample is None:
+            return None
+        samples.append((name, sample))
+    if samples:
+        return lambda t: ' '.join('%s(%s)' % (name, sample(t)) for name, sample in samples)
+
+
 def interpolate(name, start, end):
     if start is None or end is None:
         return None
     if name in ('background-position', 'background-size', 'box-shadow', 'text-shadow', 'mask-position',
-                'mask-size', 'object-position', 'transform-origin'):
+                'mask-size', 'object-position', 'transform-origin', 'perspective-origin'):
         return _list(name, start, end)
     if name == 'transform':
         return _transforms(start, end)
     if name == 'color' or name.endswith('-color'):
         return _colors(start, end)
-    if name in ('backdrop-filter', '-webkit-backdrop-filter'):
-        a, b = (textValue(item) if item != 'none' else 'blur(0px)' for item in (start, end))
-        if a.startswith('blur(') and b.startswith('blur('):
-            length = _length(a[5:-1], b[5:-1])
-            if length:
-                return lambda t: 'blur(%s)' % length(t)
-        return None
+    if name in ('filter', 'backdrop-filter', '-webkit-backdrop-filter'):
+        return _filters(textValue(start), textValue(end))
     return _length(start, end)

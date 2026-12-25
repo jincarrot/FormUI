@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 """背景、图像、遮罩共用定位和裁剪计算。所有长度都是局部坐标。"""
 import math
-import re
 
 from ..core.utils.ui import STRING_TYPES
 from ._matrix import intersect
@@ -94,7 +93,7 @@ def _tiles(offset, size, length, repeat):
     return [(offset + i * size, size) for i in range(min(count, 512))]
 
 
-def layers(node, name='background'):
+def layers(node, name='background', indexed=False):
     style = node.style
     values = {}
     for prop, default in (('image', 'none'), ('size', 'auto'), ('position', '0% 0%'), ('repeat', 'repeat'),
@@ -129,7 +128,8 @@ def layers(node, name='background'):
                 rect = tx + clip[0], ty + clip[1], tw, th
                 visible = intersect(clip, rect)
                 if min(visible[2:]) > 0:
-                    yield image, path, rect, visible, iw, ih
+                    layer = image, path, rect, visible, iw, ih
+                    yield (i,) + layer if indexed else layer
 
 
 def crop(rect, visible, iw, ih, force=False):
@@ -142,16 +142,18 @@ def crop(rect, visible, iw, ih, force=False):
 def shadows(node, name):
     for value in reversed(splitValues(node.style.get(name, 'none'), ',')):
         tint = color(node.style.get('color', 'black'))
-        lengths = []
+        lengths = [0, 0, 0, 0]
+        count = 0
         parts = splitValues(value)
         for token in parts:
             size = node.units.length(token, 0, None)
             if size is None:
                 tint = color(token, tint)
-            else:
-                lengths.append(size)
-        if len(lengths) >= 2 and tint[3]:
-            dx, dy, blur, spread = (lengths + [0, 0])[:4]
+            elif count < 4:
+                lengths[count] = size
+                count += 1
+        if count >= 2 and tint[3]:
+            dx, dy, blur, spread = lengths
             yield 'inset' in parts, dx, dy, max(0, blur), spread, tint
 
 
@@ -173,26 +175,14 @@ def grow(rect, amount, dx=0, dy=0):
     return x + dx - amount, y + dy - amount, w + 2 * amount, h + 2 * amount
 
 
-def filters(node):
-    scale = 1.
-    bias = 0.
-    alpha = 1.
-    for name, value in re.findall(r'(brightness|contrast|opacity)\(([^()]*)\)', node.style.get('filter', '')):
-        factor = max(0, node.units.length(value, 1., 1.))
-        if name == 'opacity':
-            alpha *= clamp(factor)
+def slices(matrix, rect):
+    """透视图片沿深度变化较大的轴分片。单张图片最多使用十六个原生控件。"""
+    x, y, w, h = rect
+    px, py = abs(matrix.p * w), abs(matrix.q * h)
+    center = matrix.w + matrix.p * (x + w * .5) + matrix.q * (y + h * .5)
+    count = int(clamp(math.ceil(max(px, py) * 32. / max(center, .001)), 1, 16))
+    for i in range(count):
+        if px >= py:
+            yield x + w * i / count, y, w / count, h
         else:
-            scale *= factor
-            bias = bias * factor + (.5 * (1. - factor) if name == 'contrast' else 0)
-    if node.parent and not node.topLayer:
-        a, b = getattr(node.parent, 'filterColor', (1., 0.))
-        scale, bias = scale * a, bias * a + b
-    node.filterColor = scale, bias
-    return alpha
-
-
-def filtered(node, tint):
-    a, b = getattr(node, 'filterColor', (1., 0.))
-    if a == 1. and b == 0.:
-        return tint
-    return tuple(clamp(channel * a + b) for channel in tint[:3]) + (tint[3],)
+            yield x, y + h * i / count, w, h / count

@@ -12,10 +12,7 @@ _URL = re.compile(r'''url\(\s*["']?([^"')]+)["']?\s*\)''', re.I)
 _IMAGES = {'.svg', '.png', '.webp', '.jpeg', '.jpg', '.bmp'}
 
 
-def raster(data, scale):
-    from PyQt5.QtCore import QByteArray, Qt
-    from PyQt5.QtGui import QImage, QPainter
-    from PyQt5.QtSvg import QSvgRenderer
+def svgTree(data):
     if re.search(br'<!DOCTYPE|<!ENTITY', data, re.I):
         raise ValueError('SVG 不允许文档类型或外部实体。')
     root = ElementTree.fromstring(data)
@@ -27,6 +24,14 @@ def raster(data, scale):
                 raise ValueError('不允许 SVG 引用外部文件。')
             if re.search(r'url\(\s*[^#]', value, re.I):
                 raise ValueError('不允许 SVG 引用外部资源。')
+    return root
+
+
+def raster(data, scale):
+    from PyQt5.QtCore import QByteArray, Qt
+    from PyQt5.QtGui import QImage, QPainter
+    from PyQt5.QtSvg import QSvgRenderer
+    svgTree(data)
     data = re.sub(br'currentcolor', b'#ffffff', data, flags=re.I)
     svg = QSvgRenderer(QByteArray(data))
     size = svg.defaultSize()
@@ -64,7 +69,7 @@ class Assets:
         return path
 
     def image(self, name, path=None, data=None):
-        if name in self.images:
+        if name in self.images and 'texture' in self.images[name]:
             return
         if data is not None or path.suffix.lower() == '.svg':
             image, size = raster(data if data is not None else path.read_bytes(), self.scale)
@@ -79,8 +84,21 @@ class Assets:
         target.parent.mkdir(parents=True, exist_ok=True)
         if not image.save(str(target)):
             raise OSError('不能写入 %s' % target)
-        self.images[name] = dict(texture=texture, width=size.width(), height=size.height(),
-                                 pixels=[image.width(), image.height()])
+        self.images.setdefault(name, {}).update(texture=texture, width=size.width(), height=size.height(),
+                                                pixels=[image.width(), image.height()])
+
+    def filters(self, name, path):
+        item = self.images.get(name, {})
+        if 'filters' in item:
+            return item['filters']
+        result = {}
+        for element in svgTree(path.read_bytes()).iter():
+            if element.tag.split('}')[-1] == 'filter' and element.get('id'):
+                result[element.get('id')] = [[child.tag.split('}')[-1].lower(), dict(child.attrib)]
+                                             for child in element if child.tag.split('}')[-1].startswith('fe')]
+        if result:
+            self.images.setdefault(name, {})['filters'] = result
+        return result
 
     def style(self, path):
         name = self.name(path)
@@ -99,6 +117,9 @@ class Assets:
         for src in _URL.findall(scan):
             child = self.local(parent, src)
             if child and child.suffix.lower() in _IMAGES:
+                fragment = urlsplit(src).fragment
+                if fragment and child.suffix.lower() == '.svg' and fragment in self.filters(self.name(child), child):
+                    continue
                 self.image(self.name(child), child)
 
     def visit(self, tree):

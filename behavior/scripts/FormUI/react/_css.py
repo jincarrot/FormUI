@@ -210,7 +210,8 @@ def media(value, viewport, env):
 
 
 _PROPERTIES = set(('display position color appearance visibility isolation direction writing-mode inset '
-                   'opacity filter clip-path transform transform-origin pointer-events touch-action user-select '
+                   'opacity filter backdrop-filter clip-path transform transform-origin pointer-events touch-action user-select '
+                   'perspective perspective-origin backface-visibility transform-style mix-blend-mode '
                    'width height aspect-ratio gap overflow float content object-fit object-position box-sizing '
                    'line-height vertical-align white-space word-break accent-color caret-color animation '
                    'transition place-items place-content place-self order z-index').split())

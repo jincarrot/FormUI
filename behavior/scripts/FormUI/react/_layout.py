@@ -3,6 +3,7 @@
 import re
 
 from ._matrix import Matrix, transform
+from ._drag import draggable, place as placeDrag
 from ._values import number, clamp, splitValues
 from ._element import textValue
 from ._font import advance, characters
@@ -51,6 +52,7 @@ class Node(object):
         self.visible = True
         self.path = None
         self.containing = None
+        self._deferred = False
         self.clip = False
         self._preferred = None
         if parent is not None:
@@ -664,7 +666,7 @@ class Node(object):
         parent = self
         while parent:
             style = parent.style
-            if style.get('transform', 'none') != 'none' or style.get('filter', 'none') != 'none':
+            if draggable(parent) or any(style.get(name, 'none') != 'none' for name in ('transform', 'filter', 'perspective')):
                 return parent
             if not fixed and (style.get('position', 'static') != 'static' or parent.parent is None):
                 return parent
@@ -741,21 +743,34 @@ class Node(object):
 
     def place(self, scroll, parent=None, cache=None):
         if self.containing and self.containing is not self.parent:
-            if getattr(self, '_deferred', False):
+            if self._deferred:
                 self.parent._absolute(self, self.containing)
                 self._deferred = False
-            parent = self.containing.matrix.translate(-self.containing.scrollLeft, -self.containing.scrollTop)
+            parent = self.containing.childMatrix.translate(-self.containing.scrollLeft, -self.containing.scrollTop)
         elif parent is None or self.style.get('position') == 'fixed' and not self.containing:
             parent = Matrix()
         self.matrix = transform(self, parent)
+        if self.root and draggable(self):
+            placeDrag(self)
         self.visible = self.style.get('visibility') != 'hidden' and self.matrix.inverse(0, 0) is not None
+        self.childMatrix = self.matrix
+        self.culled = False
+        if hasattr(self.matrix, 'rows') or 'perspective' in self.style:
+            from ._space import children
+            self.childMatrix = children(self)
+            m = self.matrix
+            if hasattr(m, 'rows'):
+                self.culled = (self.style.get('backface-visibility') == 'hidden' and not m.facing() or
+                               m.w + max(0., m.p * self.width) + max(0., m.q * self.height) <= 0)
+                if self.culled:
+                    self.visible = False
         x, y = scroll.get(self.key, (0, 0))
         self.scrollLeft = clamp(x, 0, self.scrollWidth - self.width)
         self.scrollTop = clamp(y, 0, self.scrollHeight - self.height)
         if self.parts and (self.scrollTop or self.scrollLeft or self.clip or self.props.get('type') == 'range'):
             from ._parts import positionParts
             positionParts(self)
-        content = self.matrix.translate(-self.scrollLeft, -self.scrollTop)
+        content = self.childMatrix.translate(-self.scrollLeft, -self.scrollTop)
         for child in self.children:
             if child.style['display'] != 'none' and not (cache and child in cache):
                 space = content

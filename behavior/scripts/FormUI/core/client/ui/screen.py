@@ -41,7 +41,7 @@ class _Screen(GridLayoutMixin, BindingMixin):
         self.__formOrder = []
         self.toggles = []
         self.sliders = []
-        from ....react._classic import TextLayer
+        from .captions import TextLayer
         self._formText = TextLayer(self)
         self.textfields = []
         self.observables = []
@@ -370,9 +370,7 @@ class _Screen(GridLayoutMixin, BindingMixin):
                 control = control.GetChildByPath(cls.options.get('buttonPath', ''))
         if isinstance(labelPaths, str):
             labelPaths = [labelPaths]
-        for path in labelPaths:
-            self._formText.caption(formId, controlIndex, control.GetChildByPath(path), value,
-                                   'center' if '/default/' in path or '/hover/' in path or '/pressed/' in path else None)
+        self._formText.state_labels(formId, controlIndex, control, labelPaths, value, True)
 
     def setFormTitle(self, formId, titlePath, value):
         if not titlePath:
@@ -637,8 +635,7 @@ class _Screen(GridLayoutMixin, BindingMixin):
             height = itemControl.GetFullSize("y")['absoluteValue']
             itemControl.SetFullPosition("y", {"absoluteValue": itemIndex * height})
         content.SetFullSize("y", {"absoluteValue": len(items) * height + 2})
-        for labelPath in controlCls.options['boxLabelPaths']:
-            self._formText.caption(formId, index, dropdown.GetChildByPath(labelPath), current)
+        self._formText.state_labels(formId, index, dropdown, controlCls.options['boxLabelPaths'], current)
         self.setControlLabel(formId, index, controlCls.options['labelPaths'], controlData['label']['value'], c)
 
     def _trackInput(self, records, record):
@@ -1093,8 +1090,8 @@ class _Screen(GridLayoutMixin, BindingMixin):
                             if item['value']['value'] == value:
                                 label = item['label']['value']
                                 break
-                        for labelPath in controlCls.options['boxLabelPaths']:
-                            self._formText.caption(formId, index, c.GetChildByPath(controlCls.options['dropdownPath'] + labelPath), label)
+                        dropdown = c.GetChildByPath(controlCls.options['dropdownPath'])
+                        self._formText.state_labels(formId, index, dropdown, controlCls.options['boxLabelPaths'], label)
                     control['value']['value'] = value
             if "state" in control:
                 if shouldUpdate(control['state'], obId):
@@ -1206,8 +1203,8 @@ class _Screen(GridLayoutMixin, BindingMixin):
         controlData = self._getControlData(formId, index)
         controlCls = self.controlManager.get(controlData['style']['class']['value'])
         control = self.getControl(formId, index)
-        for labelPath in controlCls.options['boxLabelPaths']:
-            self._formText.caption(formId, index, control.GetChildByPath(controlCls.options['dropdownPath'] + labelPath), label)
+        dropdown = control.GetChildByPath(controlCls.options['dropdownPath'])
+        self._formText.state_labels(formId, index, dropdown, controlCls.options['boxLabelPaths'], label)
         if controlData['value']['value'] != value:
             self.onDropdownValueUpdate(formId, index, value)
             controlData['value']['value'] = value

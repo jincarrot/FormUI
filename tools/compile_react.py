@@ -24,9 +24,10 @@ class Resources(Assets):
         super().__init__(root, output, scale)
         self.namePrefix = 'textures/formui_react/%s/' % name
         self.files = {}
+        self.identifiers = {}
 
     def image(self, name, path=None, data=None):
-        if name in self.images:
+        if name in self.images and 'texture' in self.images[name]:
             return
         super().image(name, path, data)
         item = self.images[name]
@@ -39,6 +40,62 @@ class Resources(Assets):
             path = self.local(self.root, src)
             if path and path.suffix.lower() in _IMAGES:
                 self.image(src, path)
+
+    def refract(self, counts):
+        """同一张图片可能绘制多次，只有玻璃下方的实例需要独立的材质参数。"""
+        if not counts:
+            return
+        template = ROOT / 'resource/entity/fui_label_00.entity.json'
+        entity = json.loads(template.read_text(encoding='utf8'))
+        desc = entity['minecraft:client_entity']['description']
+        for item in self.images.values():
+            for path in [item.get('texture')] + list(item.get('variants', {}).values()):
+                if path not in counts:
+                    continue
+                names = self.identifiers.setdefault(path, [])
+                item.setdefault('refraction', {})[path] = names
+                prefix = hashlib.sha256(path.encode('utf8')).hexdigest()[:24]
+                while len(names) < counts[path]:
+                    key = 'fui_image_%s_%d' % (prefix, len(names))
+                    desc['identifier'] = 'formui:' + key
+                    desc['textures'] = dict.fromkeys(desc['textures'], path)
+                    names.append(desc['identifier'])
+                    self.files['entity/' + key + '.entity.json'] = json.dumps(entity, sort_keys=True).encode('utf8')
+
+    def variant(self, src, key, effects, tint):
+        """只处理本地 PNG 的已采样状态。复用原像素尺寸，保留 object-fit 和 UV。"""
+        from FormUI.react._filter import adjust
+        from PyQt5.QtCore import QBuffer, QIODevice
+        from PyQt5.QtGui import QImage, qRgba
+        item = self.images.get(src)
+        if not item or 'texture' not in item or key in item.get('variants', {}):
+            return
+        source = self.files[item['texture'] + '.png']
+        image = QImage.fromData(source).convertToFormat(QImage.Format_ARGB32)
+        pixels = image.bits()
+        pixels.setsize(image.byteCount())
+        cache = {}
+        data = memoryview(pixels).cast('I')
+        for i, pixel in enumerate(data):
+            if pixel not in cache:
+                if key == 'alpha':
+                    result = pixel | 0xffffff
+                else:
+                    rgba = tuple(((pixel >> shift) & 255) / 255. for shift in (16, 8, 0, 24))
+                    rgba = tuple(v * k for v, k in zip(rgba[:3], tint)) + rgba[3:]
+                    result = qRgba(*(round(v * 255) for v in adjust(rgba, effects)))
+                if len(cache) >= 65536:
+                    cache.clear()
+                cache[pixel] = result
+            data[i] = cache[pixel]
+        buf = QBuffer()
+        buf.open(QIODevice.WriteOnly)
+        if not image.save(buf, 'PNG'):
+            raise OSError('不能写入滤镜贴图 %s' % src)
+        png = bytes(buf.data())
+        path = self.namePrefix + hashlib.sha256(png).hexdigest()[:24]
+        self.files[path + '.png'] = png
+        item.setdefault('variants', {})[key] = path
 
 
 class Panel:
@@ -86,6 +143,9 @@ class Sample:
         pass
 
     def update(self, frame):
+        for args in frame.variants or ():
+            self.assets.variant(*args)
+        self.assets.refract(frame.lensImages)
         from FormUI.react._compiled import template, TEMPLATES
         from FormUI.react._label import _SLOT_COUNT
         from FormUI.react._paint import Frame
@@ -117,8 +177,11 @@ class Sample:
                         fallback._background(data.node, None, data.alpha, shader=False)
                     for command in fallback.commands:
                         add(parent, 'image')
+        for clip, kind in frame.reserves:
+            add(parents[clip], kind)
 
     def render(self, controller, props, data, times, clicks, assets):
+        self.assets = assets
         from FormUI import react as React
         from FormUI.react._compiled import view
         root = React.Root(self.size)
@@ -139,6 +202,10 @@ class Sample:
                         root.dispatch(action, *point)
                         root.tick()
                 for node in root._nodes.values():
+                    for prop in ('filter', 'backdrop-filter'):
+                        value = node.style.get(prop, '')
+                        if '.svg#' in value and 'url(' in value:
+                            assets.scan(value, assets.root)
                     if node.tag in ('img', 'svg'):
                         src = node.props.get('src')
                         if src not in (root.options.get('assets') or {}):
@@ -224,12 +291,12 @@ def build(args, temporary):
     times = sorted(set(args.at))
     # img 的自然尺寸可能影响换行。首次发现本地图片后，用完整资源表重新采样。
     for attempt in range(8):
-        previous = len(assets.images)
+        previous = len(assets.images), len(assets.files)
         panel = Panel()
         for size in args.size or [(520, 256)]:
             for props in args.props:
                 Sample(panel, size).render(controller, props, data, times, args.click, assets)
-        if previous == len(assets.images):
+        if previous == (len(assets.images), len(assets.files)):
             break
     else:
         raise ValueError('多次采样后图片列表仍在变化，请使用稳定的图片路径或 --asset。')
@@ -263,7 +330,7 @@ def save(pack, ui, files, check):
             if not target.exists():
                 missing.append((target, png))
             elif target.read_bytes() != png:
-                raise ValueError('贴图与内容标识不一致 %s' % target)
+                raise ValueError('资源与内容标识不一致 %s' % target)
         if check:
             if previous != ui or resource not in manifest['ui_defs'] or missing:
                 raise ValueError('资源缺失或已过期，请重新编译 %s。' % name)
@@ -325,7 +392,9 @@ def main():
         parser.exit(1, 'FormUI React: %s\n' % error)
     def total(children):
         return len(children) + sum(total(c) for c in children if isinstance(c, list))
-    print('%s -> %s (%d controls, %d textures)' % (ui['namespace'], output, total(slots), len(files)))
+    textures = sum(path.endswith('.png') for path in files)
+    extra = ', %d entities' % (len(files) - textures) if len(files) > textures else ''
+    print('%s -> %s (%d controls, %d textures%s)' % (ui['namespace'], output, total(slots), textures, extra))
 
 
 if __name__ == '__main__':

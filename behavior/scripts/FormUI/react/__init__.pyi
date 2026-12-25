@@ -77,6 +77,8 @@ class Event:
     currentTarget: Node
     clientX: float
     clientY: float
+    x: float
+    y: float
     localX: float
     localY: float
     value: Any

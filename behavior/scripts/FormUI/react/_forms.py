@@ -103,7 +103,8 @@ class FormMixin(EditorMixin):
     def _prepareField(self, node, children):
         props, tag = node.props, node.tag
         for key, name in (('tabIndex', 'tabindex'), ('htmlFor', 'for'), ('readOnly', 'readonly'),
-                          ('popoverTarget', 'popovertarget'), ('popoverTargetAction', 'popovertargetaction')):
+                          ('popoverTarget', 'popovertarget'), ('popoverTargetAction', 'popovertargetaction'),
+                          ('dragboundary', 'dragBoundary'), ('drag-boundary', 'dragBoundary')):
             if key in props:
                 props[name] = props.pop(key)
         if ((node.parent.props.get('disabled') and node.parent.tag in ('fieldset', 'optgroup')) or
@@ -208,6 +209,17 @@ class FormMixin(EditorMixin):
                 setattr(self, name, None)
         if self._active is None:
             self._drag = self._sliding = self._scrollDrag = None
+        if self._positions or self._panelDrag:
+            from ._drag import draggable
+            for key in list(self._positions):
+                if key not in self._nodes or not draggable(self._nodes[key]):
+                    del self._positions[key]
+            if self._panelDrag:
+                node = self._nodes.get(self._panelDrag.key)
+                if not node or not draggable(node) or self._active is None:
+                    if self._capture == self._panelDrag.key:
+                        self._capture = None
+                    self._panelDrag = None
 
     def _expireNotices(self):
         now = self._timeline._now()

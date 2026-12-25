@@ -1,5 +1,7 @@
 // __multiversion__
+#ifdef GL_ES
 precision highp float;
+#endif
 #include "fragmentVersionCentroidUV.h"
 #include "util.h"
 
@@ -11,13 +13,29 @@ varying highp float boldOffset;
 varying highp vec4 box;
 varying highp vec4 radii;
 varying highp vec4 edgeColor;
+varying highp vec2 lensPoint;
+varying highp vec4 lensInverse;
+uniform vec4 EXTRA_ACTOR_UNIFORM1;
+uniform vec4 EXTRA_ACTOR_UNIFORM2;
+uniform vec4 EXTRA_ACTOR_UNIFORM3;
+
+vec2 pixelSpan;
 
 vec4 atlas(vec2 center)
 {
     vec2 pos = center * vec2(1.0 / 4096.0, 1.0 / 2048.0);
-    if (box.z < 0.5) return texture(TEXTURE_0, pos);
-    if (box.z < 1.5) return texture(TEXTURE_1, pos);
-    return texture(TEXTURE_2, vec2(pos.x * 4.0, pos.y));
+    vec4 texel = vec4(0.0);
+#if __VERSION__ >= 300
+    // Packed glyphs always use mip zero, even inside the blur kernel.
+    if (box.z < 0.5) texel = textureLod(TEXTURE_0, pos, 0.0);
+    else if (box.z < 1.5) texel = textureLod(TEXTURE_1, pos, 0.0);
+    else texel = textureLod(TEXTURE_2, vec2(pos.x * 4.0, pos.y), 0.0);
+#else
+    if (box.z < 0.5) texel = texture(TEXTURE_0, pos);
+    else if (box.z < 1.5) texel = texture(TEXTURE_1, pos);
+    else texel = texture(TEXTURE_2, vec2(pos.x * 4.0, pos.y));
+#endif
+    return texel;
 }
 
 // RGB stores the top row and bottom left. Alpha is the mean of all four samples.
@@ -40,60 +58,110 @@ vec4 glyphWeights(float offset, float span)
 
 float glyphCoverage(vec2 pos, vec2 span)
 {
-    if (min(span.x, span.y) >= 1.35) return atlas(pos).a;
-
-    vec2 base = floor(pos - 0.5) + 0.5;
-    vec4 x = glyphWeights(pos.x - base.x, span.x);
-    vec4 y = glyphWeights(pos.y - base.y, span.y);
-    vec4 a = glyphSamples(base);
-    vec4 b = glyphSamples(base + vec2(1.0, 0.0));
-    vec4 c = glyphSamples(base + vec2(0.0, 1.0));
-    vec4 d = glyphSamples(base + vec2(1.0, 1.0));
-    vec4 rows = vec4(dot(vec4(a.rg, b.rg), x), dot(vec4(a.ba, b.ba), x),
-                     dot(vec4(c.rg, d.rg), x), dot(vec4(c.ba, d.ba), x));
-    return dot(rows, y);
+    float value = 0.0;
+    if (min(span.x, span.y) >= 1.35) {
+        value = atlas(pos).a;
+    } else {
+        vec2 base = floor(pos - 0.5) + 0.5;
+        vec4 x = glyphWeights(pos.x - base.x, span.x);
+        vec4 y = glyphWeights(pos.y - base.y, span.y);
+        vec4 a = glyphSamples(base);
+        vec4 b = glyphSamples(base + vec2(1.0, 0.0));
+        vec4 c = glyphSamples(base + vec2(0.0, 1.0));
+        vec4 d = glyphSamples(base + vec2(1.0, 1.0));
+        vec4 rows = vec4(dot(vec4(a.rg, b.rg), x), dot(vec4(a.ba, b.ba), x),
+                         dot(vec4(c.rg, d.rg), x), dot(vec4(c.ba, d.ba), x));
+        value = dot(rows, y);
+    }
+    return value;
 }
 
-void main()
+float softCoverage(float z)
 {
-    if (box.w > 2.5) {
-        vec2 pos = radii.xy + uv * radii.zw;
-        float t = mod(box.w, 2.0) < 0.5 ? length(pos) : pos.x + pos.y;
-        if (box.w > 4.5) t = fract(t);
-        float f = (t - box.y) / max(box.x, 0.000001);
-        if (f < 0.0 || f >= 1.0) discard;
-        float alpha = mix(glyphColor.a, edgeColor.a, f);
-        vec3 rgb = mix(glyphColor.rgb * glyphColor.a, edgeColor.rgb * edgeColor.a, f);
-        gl_FragColor = vec4(rgb / max(alpha, 0.00001), alpha);
-        return;
+    return 1.0 / (1.0 + exp(clamp(z * (1.5976 + 0.07056 * z * z), -16.0, 16.0)));
+}
+
+vec4 gradientColor(vec2 coord)
+{
+    float first = glyphColor.a;
+    float coverage = 1.0;
+    vec2 point = coord;
+    if (first < 0.0) {
+        float code = -first - 1.0;
+        first = mod(code, 256.0) / 255.0;
+        vec2 pad = mod(floor(code / vec2(256.0, 65536.0)), 256.0) / 512.0;
+        point = (coord - pad) / (1.0 - 2.0 * pad);
+        vec2 scale = (1.0 - 2.0 * pad) * 3.0 / pad;
+        float r = box.z * scale.x;
+        vec2 q = (abs(point - 0.5) - 0.5) * scale + r;
+        coverage = softCoverage(length(max(q, vec2(0.0))) + min(max(q.x, q.y), 0.0) - r);
+        point = clamp(point, vec2(0.000001), vec2(0.999999));
     }
-    if (box.x > 0.0) {
-        float r = uv.x < 0.5 ? (uv.y < 0.5 ? radii.x : radii.w)
-                             : (uv.y < 0.5 ? radii.y : radii.z);
-        vec2 q = abs(uv - 0.5) * box.xy - box.xy * 0.5 + vec2(r);
-        float d = length(max(q, vec2(0.0))) + min(max(q.x, q.y), 0.0) - r;
-        vec4 fill = glyphColor;
-        if (box.w > 0.5) {
-            fill = mix(fill, edgeColor, box.w < 1.5 ? uv.x : uv.y);
-        } else if (box.z > 0.0) {
-            float border = edgeColor.a * clamp(d + box.z + 0.5, 0.0, 1.0);
-            float alpha = border + fill.a * (1.0 - border);
-            fill.rgb = mix(fill.rgb, edgeColor.rgb, border / max(alpha, 0.00001));
-            fill.a = alpha;
+    vec2 pos = radii.xy + point * radii.zw;
+    float t = mod(box.w, 2.0) < 0.5 ? length(pos) : pos.x + pos.y;
+    if (box.w > 6.5) {
+        vec2 delta = (point - radii.xy) * vec2(radii.z, 1.0);
+        float turn = dot(delta, delta) > 0.0 ? atan(delta.x, -delta.y) * 0.1591549431 : 0.0;
+        t = fract(turn - radii.w);
+        if (box.w > 7.5) {
+            t = fract(t * 32768.0 / max(1.0, floor(first / 256.0)));
+            first = mod(first, 256.0) / 255.0;
         }
-        fill.a *= clamp(0.5 - d, 0.0, 1.0);
-        gl_FragColor = fill;
-        return;
+    } else if (box.w > 4.5) t = fract(t);
+    float f = (t - box.y) / max(box.x, 0.000001);
+    if (f < 0.0 || f >= 1.0) {
+        if (EXTRA_ACTOR_UNIFORM1.x > -16384.0) return vec4(-1.0);
+        return vec4(0.0);
     }
-    vec2 span = vec2(0.75);
+    float alpha = mix(first, edgeColor.a, f);
+    vec3 rgb = mix(glyphColor.rgb * first, edgeColor.rgb * edgeColor.a, f);
+    if (glyphColor.a >= 0.0 && box.z > 0.0 && boldOffset > 0.0) {
+        vec2 r = vec2(box.z, boldOffset);
+        vec2 corner = max(vec2(0.0), (abs(coord - 0.5) - 0.5 + r) / r);
+        float distanceToCorner = length(corner) - 1.0;
 #if __VERSION__ >= 300 || !defined(GL_ES)
-    vec2 dx = dFdx(uv);
-    vec2 dy = dFdy(uv);
-    span = sqrt(dx * dx + dy * dy);
+        float width = max(pixelSpan.x / r.x, pixelSpan.y / r.y);
+        if (EXTRA_ACTOR_UNIFORM1.x > -16384.0) width = fwidth(distanceToCorner);
+        coverage = clamp(0.5 - distanceToCorner / max(0.0001, width), 0.0, 1.0);
+#else
+        coverage = 1.0 - step(0.0, distanceToCorner);
 #endif
-    float coverage = glyphCoverage(uv, span);
+    }
+    return vec4(rgb / max(alpha, 0.00001), alpha * coverage);
+}
+
+vec4 panelColor(vec2 coord)
+{
+    float r = coord.x < 0.5 ? (coord.y < 0.5 ? radii.x : radii.w)
+                         : (coord.y < 0.5 ? radii.y : radii.z);
+    vec2 size = box.xy;
+    if (box.w == 9.0) size += 6.0 * box.z;
+    vec2 q = abs(coord - 0.5) * size - box.xy * 0.5 + vec2(r);
+    float d = length(max(q, vec2(0.0))) + min(max(q.x, q.y), 0.0) - r;
+    vec4 fill = glyphColor;
+    if (box.w == 9.0) {
+        float z = d / max(0.001, box.z);
+        float coverage = softCoverage(z);
+        return vec4(fill.rgb, fill.a * coverage);
+    }
+    if (box.w > 0.5) {
+        fill = mix(fill, edgeColor, box.w < 1.5 ? coord.x : coord.y);
+    } else if (box.z > 0.0) {
+        float border = edgeColor.a * clamp(d + box.z + 0.5, 0.0, 1.0);
+        float alpha = border + fill.a * (1.0 - border);
+        fill.rgb = mix(fill.rgb, edgeColor.rgb, border / max(alpha, 0.00001));
+        fill.a = alpha;
+    }
+    fill.a *= clamp(0.5 - d, 0.0, 1.0);
+    return fill;
+}
+
+vec4 textColor(vec2 coord)
+{
+    vec2 span = pixelSpan;
+    float coverage = glyphCoverage(coord, span);
     if (boldOffset > 0.0) {
-        vec2 shifted = vec2(max(box.y, uv.x - boldOffset), uv.y);
+        vec2 shifted = vec2(max(box.y, coord.x - boldOffset), coord.y);
         coverage = max(coverage, glyphCoverage(shifted, span));
     }
     if (box.w < 0.0) {
@@ -101,15 +169,108 @@ void main()
         for (int j = -1; j <= 1; j++) {
             for (int i = -1; i <= 1; i++) {
                 vec2 offset = vec2(float(i), float(j));
-                vec2 samplePos = clamp(uv - box.w * 0.6 * offset, radii.xy, radii.zw);
+                vec2 samplePos = clamp(coord - box.w * 0.6 * offset, radii.xy, radii.zw);
                 float weight = (2.0 - abs(offset.x)) * (2.0 - abs(offset.y));
                 sum += atlas(samplePos).a * weight;
             }
         }
-        gl_FragColor = vec4(glyphColor.rgb, glyphColor.a * sum / 16.0);
+        coverage = sum / 16.0;
+    } else {
+        float edge = 0.19 * (1.0 - smoothstep(0.14, 0.50, max(span.x, span.y)));
+        coverage = clamp((coverage - edge) / (1.0 - 2.0 * edge), 0.0, 1.0);
+    }
+    return vec4(glyphColor.rgb, glyphColor.a * coverage);
+}
+
+vec4 paint(vec2 coord)
+{
+    vec4 color = vec4(0.0);
+    if (box.w == 10.0) {
+        vec4 pixel = texture(TEXTURE_0, radii.xy + coord * radii.zw);
+        if (box.z > 0.5) pixel.rgb = vec3(dot(pixel.rgb, vec3(0.299, 0.587, 0.114)));
+        color = pixel * glyphColor;
+    } else if (box.w > 2.5 && box.w < 8.5) {
+        color = gradientColor(coord);
+    } else if (box.x > 0.0) {
+        color = panelColor(coord);
+    } else {
+        color = textColor(coord);
+    }
+    return color;
+}
+
+vec4 sampleFace(vec2 coord)
+{
+    vec4 bounds = box.x > 0.0 ? vec4(0.0, 0.0, 1.0, 1.0) : radii + vec4(-0.5, -0.5, 0.5, 0.5);
+    if (any(lessThan(coord, bounds.xy)) || any(greaterThanEqual(coord, bounds.zw))) return vec4(0.0);
+    return paint(coord);
+}
+
+vec4 premultiply(vec4 value)
+{
+    return vec4(value.rgb * value.a, value.a);
+}
+
+vec2 lensOffset(out float fringe, out float amount)
+{
+    vec2 view = mod(abs(EXTRA_ACTOR_UNIFORM1.xy), 16384.0);
+    float unit = ceil(max(view.x, view.y) / 1024.0);
+    vec2 packedCenter = EXTRA_ACTOR_UNIFORM2.zw;
+    vec2 center = (vec2(floor(packedCenter.x / 4096.0), mod(packedCenter.x, 4096.0)) - 1024.0) * (unit * 0.5);
+    vec2 halfSize = vec2(floor(packedCenter.y / 4096.0), mod(packedCenter.y, 4096.0)) * (unit * 0.25);
+    float shape = EXTRA_ACTOR_UNIFORM3.x;
+    float flags = EXTRA_ACTOR_UNIFORM3.y;
+    float radius = mod(shape, 512.0) * 0.25;
+    float depth = mod(floor(shape / 512.0), 256.0);
+    float bend = (floor(shape / 131072.0) - 64.0) / 32.0;
+    float angle = mod(flags, 1024.0) * 0.00613592315;
+    fringe = mod(floor(flags / 1024.0), 64.0) / 63.0;
+    vec2 axis = vec2(cos(angle), sin(angle));
+    vec2 other = vec2(-axis.y, axis.x);
+    vec2 local = vec2(dot(lensPoint - center, axis), dot(lensPoint - center, other));
+    vec2 q = abs(local) - halfSize + radius;
+    vec2 n = max(q, vec2(0.0));
+    float d = length(n) + min(max(q.x, q.y), 0.0) - radius;
+    amount = clamp(0.5 - d, 0.0, 1.0) * floor(flags / 65536.0) / 255.0;
+    if (d >= 0.5 || d <= -depth) return vec2(0.0);
+    n = (length(n) > 0.0 ? normalize(n) : (q.x > q.y ? vec2(1.0, 0.0) : vec2(0.0, 1.0))) * sign(local);
+    float rim = 1.0 - smoothstep(0.0, depth, -d);
+    vec2 shift = (n.x * axis + n.y * other) * (bend * depth * rim * rim);
+    return vec2(dot(lensInverse.xy, shift), dot(lensInverse.zw, shift));
+}
+
+void main()
+{
+    // Derivatives must be evaluated before the per-pixel dispersion branches.
+    pixelSpan = vec2(0.75);
+#if __VERSION__ >= 300 || !defined(GL_ES)
+    vec2 dx = dFdx(uv);
+    vec2 dy = dFdy(uv);
+    pixelSpan = sqrt(dx * dx + dy * dy);
+#endif
+    if (EXTRA_ACTOR_UNIFORM1.x > -16384.0) {
+        vec4 plain = paint(uv);
+        if (plain.a < 0.0) discard;
+        gl_FragColor = plain;
         return;
     }
-    float edge = 0.19 * (1.0 - smoothstep(0.14, 0.50, max(span.x, span.y)));
-    coverage = clamp((coverage - edge) / (1.0 - 2.0 * edge), 0.0, 1.0);
-    gl_FragColor = vec4(glyphColor.rgb, glyphColor.a * coverage);
+    float fringe, amount;
+    vec2 offset = lensOffset(fringe, amount);
+    bool shifted = dot(offset, offset) > 0.0;
+    vec4 result = premultiply(sampleFace(uv + offset));
+    if (shifted && fringe > 0.0) {
+        vec4 red = premultiply(sampleFace(uv + offset * (1.0 + fringe)));
+        vec4 blue = premultiply(sampleFace(uv + offset * (1.0 - fringe)));
+        if (box.w > 2.5 && box.w < 8.5) {
+            // Adjacent stop intervals are separate faces. Missing channels at a
+            // stop belong to the other face, so keep the center sample there.
+            if (red.a > 0.0) result.r = red.r * result.a / red.a;
+            if (blue.a > 0.0) result.b = blue.b * result.a / blue.a;
+        } else {
+            result.rb = vec2(red.r, blue.b);
+            result.a = max(result.a, max(red.a, blue.a));
+        }
+    }
+    if (shifted && amount < 1.0) result = mix(premultiply(sampleFace(uv)), result, amount);
+    gl_FragColor = vec4(result.rgb / max(0.00001, result.a), result.a);
 }
